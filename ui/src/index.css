@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   HTA design tokens
+   Warm ivory / sandstone ground, terracotta + maroon accents,
+   muted bronze + heritage gold, forest green for natural heritage.
+   ============================================================ */
+@layer base {
+  :root {
+    --c-ivory: 251 247 240;
+    --c-parchment: 247 240 229;
+    --c-sandstone: 243 232 216;
+    --c-sandstone-deep: 231 214 191;
+    --c-terracotta: 180 71 42;
+    --c-terracotta-deep: 142 54 32;
+    --c-maroon: 94 31 39;
+    --c-bronze: 140 106 67;
+    --c-gold: 200 162 74;
+    --c-forest: 30 74 60;
+    --c-forest-soft: 47 107 86;
+    --c-ink: 36 28 23;
+    --c-ink-soft: 90 76 66;
+    --c-line: 227 213 192;
+
+    --shell-pad: clamp(1rem, 4vw, 2.5rem);
+    --text-scale: 1;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* `clip` guards against any single wide child forcing a horizontal
+       scrollbar, without creating a scroll container (so sticky still works). */
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-size: calc(1rem * var(--text-scale));
+    background-image:
+      radial-gradient(78rem 40rem at 84% -14%, rgb(243 232 216 / 0.85), transparent 62%),
+      radial-gradient(58rem 34rem at -8% 4%, rgb(247 240 229 / 0.95), transparent 58%);
+    background-attachment: fixed;
+  }
+
+  /* Accessible, always-visible focus ring */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-terracotta));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    letter-spacing: -0.012em;
+  }
+
+  ::selection {
+    background: rgb(var(--c-gold) / 0.32);
+    color: rgb(var(--c-ink));
+  }
+
+  /* Slightly warmer, thinner scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--c-sandstone-deep)) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-sandstone-deep));
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .container-h {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: var(--shell-pad);
+  }
+
+  /* --- Surfaces --- */
+  .surface {
+    @apply rounded-2xl border border-line/80 bg-ivory/90 shadow-card;
+  }
+  .surface-raised {
+    @apply rounded-2xl border border-line/80 bg-white/80 shadow-card;
+  }
+  .hairline {
+    @apply border-line/80;
+  }
+
+  /* --- Text helpers --- */
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-bronze;
+  }
+  .lede {
+    @apply text-[1.0625rem] leading-relaxed text-ink-soft;
+  }
+
+  /* --- Decorative gold rule --- */
+  .rule-gold {
+    height: 1px;
+    background-image: linear-gradient(
+      to right,
+      rgb(var(--c-gold) / 0),
+      rgb(var(--c-gold) / 0.75),
+      rgb(var(--c-gold) / 0)
+    );
+  }
+
+  /* --- Subtle carved-pattern backdrop for hero --- */
+  .pattern-heritage {
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(var(--c-bronze) / 0.16) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  /* --- Skeleton shimmer --- */
+  .skeleton {
+    background-image: linear-gradient(
+      90deg,
+      rgb(var(--c-sandstone) / 0.6) 0%,
+      rgb(var(--c-parchment) / 0.95) 50%,
+      rgb(var(--c-sandstone) / 0.6) 100%
+    );
+    background-size: 420px 100%;
+    background-repeat: no-repeat;
+    @apply animate-shimmer rounded-xl;
+  }
+
+  /* --- Long-form heritage prose --- */
+  .prose-heritage p {
+    @apply mb-4 leading-[1.75] text-ink-soft;
+  }
+  .prose-heritage p:last-child {
+    @apply mb-0;
+  }
+}
+
+/* ============================================================
+   Leaflet — re-skinned to match the HTA palette
+   ============================================================ */
+.leaflet-container {
+  background: rgb(var(--c-sandstone) / 0.55);
+  font-family: inherit;
+  z-index: 0;
+}
+
+.leaflet-control-zoom a {
+  background: rgb(var(--c-ivory)) !important;
+  color: rgb(var(--c-maroon)) !important;
+  border-color: rgb(var(--c-line)) !important;
+  font-weight: 600;
+}
+.leaflet-control-zoom a:hover {
+  background: rgb(var(--c-sandstone)) !important;
+}
+.leaflet-bar {
+  border: 1px solid rgb(var(--c-line)) !important;
+  box-shadow: 0 8px 24px -14px rgb(36 28 23 / 0.4) !important;
+}
+.leaflet-control-attribution {
+  background: rgb(var(--c-ivory) / 0.88) !important;
+  color: rgb(var(--c-ink-soft)) !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+}
+.leaflet-control-attribution a {
+  color: rgb(var(--c-maroon)) !important;
+}
+.leaflet-popup-content-wrapper {
+  @apply rounded-2xl border border-line bg-ivory shadow-lift;
+  padding: 0;
+}
+.leaflet-popup-content {
+  margin: 0;
+  width: 15rem !important;
+  line-height: 1.45;
+}
+.leaflet-popup-tip {
+  background: rgb(var(--c-ivory));
+  border: 1px solid rgb(var(--c-line));
+}
+.leaflet-popup-close-button {
+  color: rgb(var(--c-ink-soft)) !important;
+  padding: 6px 6px 0 0 !important;
+}
+
+/* Custom marker */
+.hta-marker {
+  background: transparent;
+  border: 0;
+}
+.hta-marker__pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(var(--c-ivory));
+  box-shadow:
+    0 6px 14px -4px rgb(36 28 23 / 0.55),
+    0 0 0 1px rgb(var(--c-bronze) / 0.35);
+  transition: transform 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.hta-marker__glyph {
+  transform: rotate(45deg);
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(var(--c-ivory));
+  line-height: 1;
+}
+.hta-marker:hover .hta-marker__pin,
+.hta-marker--active .hta-marker__pin {
+  transform: rotate(-45deg) scale(1.16);
+}
+
+/* Screen-reader only */
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

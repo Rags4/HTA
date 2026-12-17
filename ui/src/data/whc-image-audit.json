@@ -1,0 +1,868 @@
+{
+  "generatedFrom": "data/raw/whc001.csv",
+  "note": "Read-only audit. The source dataset was not modified.",
+  "summary": {
+    "total": 45,
+    "usable": 42,
+    "unusable": 0,
+    "missing": 3,
+    "byUrlType": {
+      "document": 42,
+      "empty": 3
+    }
+  },
+  "records": [
+    {
+      "id": "whc-927",
+      "unescoId": "927",
+      "name": "Ancient Buddhist Site of Sarnath",
+      "url": "https://whc.unesco.org/document/220772",
+      "urlType": "document",
+      "author": "Archaeological Survey of India",
+      "copyright": "Archaeological Survey of India",
+      "caption": "Lion Capital of the Ashokan Pillar during excavation",
+      "extraImageCount": 13,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1739",
+      "unescoId": "1739",
+      "name": "Maratha Military Landscapes of India",
+      "url": "https://whc.unesco.org/document/219733",
+      "urlType": "document",
+      "author": "DRONAH",
+      "copyright": "DRONAH",
+      "caption": "Pratapgad: View of the Chilkhati bastion with the hill ranges and forests in the background",
+      "extraImageCount": 11,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1711",
+      "unescoId": "1711",
+      "name": "Moidams – the Mound-Burial System of the Ahom Dynasty",
+      "url": "https://whc.unesco.org/document/206874",
+      "urlType": "document",
+      "author": "Directorate of Archaeology, Government of Assam",
+      "copyright": "Directorate of Archaeology, Government of Assam",
+      "caption": "Landscape of Charaideo Moidams",
+      "extraImageCount": 12,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1670",
+      "unescoId": "1670",
+      "name": "Sacred Ensembles of the Hoysalas",
+      "url": "https://whc.unesco.org/document/192197",
+      "urlType": "document",
+      "author": "Ar Maniyarasan R",
+      "copyright": "INTACH Bengaluru Chapter",
+      "caption": "Jagati following the stellate plan form of the garbhagriha",
+      "extraImageCount": 12,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1375",
+      "unescoId": "1375",
+      "name": "Santiniketan",
+      "url": "https://whc.unesco.org/document/197758",
+      "urlType": "document",
+      "author": "Rabindra Bhavan Archives",
+      "copyright": "Rabindra Bhavan Archives",
+      "caption": "Santiniketan Griha",
+      "extraImageCount": 14,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1645",
+      "unescoId": "1645",
+      "name": "Dholavira: a Harappan City",
+      "url": "https://whc.unesco.org/document/181368",
+      "urlType": "document",
+      "author": "ASI",
+      "copyright": "ASI",
+      "caption": "General view of residential block in lower town",
+      "extraImageCount": 10,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1570",
+      "unescoId": "1570",
+      "name": "Kakatiya Rudreshwara (Ramappa) Temple, Telangana",
+      "url": "https://whc.unesco.org/document/182794",
+      "urlType": "document",
+      "author": "ASI",
+      "copyright": "ASI",
+      "caption": "View showing bracket figures of Ramappa temple",
+      "extraImageCount": 11,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1605",
+      "unescoId": "1605",
+      "name": "Jaipur City, Rajasthan",
+      "url": "https://whc.unesco.org/document/173407",
+      "urlType": "document",
+      "author": "DRONAH",
+      "copyright": "DRONAH",
+      "caption": "View of Gate to City Palace complex",
+      "extraImageCount": 9,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1480",
+      "unescoId": "1480",
+      "name": "Victorian Gothic and Art Deco Ensembles of Mumbai",
+      "url": "https://whc.unesco.org/document/203839",
+      "urlType": "document",
+      "author": "Jehangir Sorabjee",
+      "copyright": "Abha Narain Lambah Associates",
+      "caption": "An aerial view of the Nominated Property",
+      "extraImageCount": 15,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1551",
+      "unescoId": "1551",
+      "name": "Historic City of Ahmadabad",
+      "url": "https://whc.unesco.org/document/158905",
+      "urlType": "document",
+      "author": "Danish Kinariwala",
+      "copyright": "AMC",
+      "caption": "Buttress of Rani Sipri's mosque",
+      "extraImageCount": 23,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1502",
+      "unescoId": "1502",
+      "name": "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+      "url": "https://whc.unesco.org/document/141224",
+      "urlType": "document",
+      "author": "Rajneesh Raj",
+      "copyright": "Rajneesh Raj",
+      "caption": "Excavated Remains of Nalanda Mahavihara: View of Site no. 03 and structure to north of Site no. 1B from East",
+      "extraImageCount": 15,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1513",
+      "unescoId": "1513",
+      "name": "Khangchendzonga National Park",
+      "url": "https://whc.unesco.org/document/141188",
+      "urlType": "document",
+      "author": "FEWMD",
+      "copyright": "FEWMD",
+      "caption": "Khangchendzonga National Park: India-Nepal border at Boktok",
+      "extraImageCount": 19,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1321",
+      "unescoId": "1321",
+      "name": "The Architectural Work of Le Corbusier, an Outstanding Contribution to the Modern Movement",
+      "url": "https://whc.unesco.org/document/140720",
+      "urlType": "document",
+      "author": "AONDH",
+      "copyright": "AONDH",
+      "caption": "Chapel of Ronchamp",
+      "extraImageCount": 48,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1406",
+      "unescoId": "1406",
+      "name": "Great Himalayan National Park Conservation Area",
+      "url": "https://whc.unesco.org/document/203849",
+      "urlType": "document",
+      "author": "IUCN/Graeme Worboys",
+      "copyright": "IUCN/Graeme Worboys",
+      "caption": "Great Himalayan National Park",
+      "extraImageCount": 7,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-922",
+      "unescoId": "922",
+      "name": "Rani-ki-Vav (the Queen’s Stepwell) at Patan, Gujarat",
+      "url": "https://whc.unesco.org/document/129660",
+      "urlType": "document",
+      "author": "Archaeological Survey of India",
+      "copyright": "Archaeological Survey of India",
+      "caption": "Rani-ki-Vav (The Queen’s Stepwell) at Patan, Gujarat",
+      "extraImageCount": 20,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-247",
+      "unescoId": "247",
+      "name": "Hill Forts of Rajasthan",
+      "url": "https://whc.unesco.org/document/123515",
+      "urlType": "document",
+      "author": "DRONAH",
+      "copyright": "DRONAH",
+      "caption": "Hill Forts of Rajasthan",
+      "extraImageCount": 41,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1342",
+      "unescoId": "1342",
+      "name": "Western Ghats",
+      "url": "https://whc.unesco.org/document/117263",
+      "urlType": "document",
+      "author": "S. Thangaraj Panner Selvam, Forest Ranger, Ulandy Range, Topslip",
+      "copyright": "S. Thangaraj Panner Selvam, Forest Ranger, Ulandy Range, Topslip",
+      "caption": "Grass Hills view from Akkamalai",
+      "extraImageCount": 6,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1338",
+      "unescoId": "1338",
+      "name": "The Jantar Mantar, Jaipur",
+      "url": "https://whc.unesco.org/document/115001",
+      "urlType": "document",
+      "author": "DRONAH",
+      "copyright": "DRONAH",
+      "caption": "Brihat Samrat Yantra – with repaired plaster and lime wash (khamira)",
+      "extraImageCount": 13,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-231",
+      "unescoId": "231",
+      "name": "Red Fort Complex",
+      "url": "https://whc.unesco.org/document/109222",
+      "urlType": "document",
+      "author": "C. Babu Rajeev",
+      "copyright": "C. Babu Rajeev",
+      "caption": "Diwan-i-Amm the buit, view of red sand stone colonnades.",
+      "extraImageCount": 21,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-945",
+      "unescoId": "945",
+      "name": "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+      "url": "https://whc.unesco.org/document/113663",
+      "urlType": "document",
+      "author": "Francesco Bandarin",
+      "copyright": "UNESCO",
+      "caption": "Chhatrapati Shivaji Terminus (formerly Victoria Terminus)",
+      "extraImageCount": 10,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1101",
+      "unescoId": "1101",
+      "name": "Champaner-Pavagadh Archaeological Park",
+      "url": "https://whc.unesco.org/document/114936",
+      "urlType": "document",
+      "author": "",
+      "copyright": "",
+      "caption": "Champaner-Pavagadh Archaeological Park (India)",
+      "extraImageCount": 1,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-925",
+      "unescoId": "925",
+      "name": "Rock Shelters of Bhimbetka",
+      "url": "https://whc.unesco.org/document/113402",
+      "urlType": "document",
+      "author": "",
+      "copyright": "",
+      "caption": "Rock Shelters of Bhimbetka",
+      "extraImageCount": 1,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-1056",
+      "unescoId": "1056",
+      "name": "Mahabodhi Temple Complex at Bodh Gaya",
+      "url": "https://whc.unesco.org/document/114538",
+      "urlType": "document",
+      "author": "query_squidier",
+      "copyright": "query_squidier",
+      "caption": "Mahabodhi Temple Complex at Bodh Gaya",
+      "extraImageCount": 7,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-944",
+      "unescoId": "944",
+      "name": "Mountain Railways of India",
+      "url": "https://whc.unesco.org/document/130019",
+      "urlType": "document",
+      "author": "Amos Chapple",
+      "copyright": "OUR PLACE The World Heritage Collection",
+      "caption": "Mountain Railways of India (India)",
+      "extraImageCount": 18,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-232",
+      "unescoId": "232",
+      "name": "Humayun's Tomb, Delhi",
+      "url": "https://whc.unesco.org/document/109239",
+      "urlType": "document",
+      "author": "Francesco Bandarin",
+      "copyright": "UNESCO",
+      "caption": "Humayun's Tomb, Delhi (India)",
+      "extraImageCount": 12,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-233",
+      "unescoId": "233",
+      "name": "Qutb Minar and its Monuments, Delhi",
+      "url": "https://whc.unesco.org/document/109250",
+      "urlType": "document",
+      "author": "Francesco Bandarin",
+      "copyright": "UNESCO",
+      "caption": "Qutb Minar and its Monuments, Delhi (India)",
+      "extraImageCount": 23,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-524",
+      "unescoId": "524",
+      "name": "Buddhist Monuments at Sanchi",
+      "url": "https://whc.unesco.org/document/110643",
+      "urlType": "document",
+      "author": "",
+      "copyright": "",
+      "caption": "Buddhist Monuments at Sanchi",
+      "extraImageCount": 1,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-335",
+      "unescoId": "335",
+      "name": "Nanda Devi and Valley of Flowers National Parks",
+      "url": "",
+      "urlType": "empty",
+      "author": "",
+      "copyright": "",
+      "caption": "",
+      "extraImageCount": 0,
+      "usable": false,
+      "probe": {
+        "status": null,
+        "contentType": "",
+        "isImage": false,
+        "ok": false
+      }
+    },
+    {
+      "id": "whc-250",
+      "unescoId": "250",
+      "name": "Great Living Chola Temples",
+      "url": "",
+      "urlType": "empty",
+      "author": "",
+      "copyright": "",
+      "caption": "",
+      "extraImageCount": 0,
+      "usable": false,
+      "probe": {
+        "status": null,
+        "contentType": "",
+        "isImage": false,
+        "ok": false
+      }
+    },
+    {
+      "id": "whc-244",
+      "unescoId": "244",
+      "name": "Elephanta Caves",
+      "url": "https://whc.unesco.org/document/109390",
+      "urlType": "document",
+      "author": "Francesco Bandarin",
+      "copyright": "UNESCO",
+      "caption": "Elephanta Caves",
+      "extraImageCount": 6,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-452",
+      "unescoId": "452",
+      "name": "Sundarbans National Park",
+      "url": "",
+      "urlType": "empty",
+      "author": "",
+      "copyright": "",
+      "caption": "",
+      "extraImageCount": 0,
+      "usable": false,
+      "probe": {
+        "status": null,
+        "contentType": "",
+        "isImage": false,
+        "ok": false
+      }
+    },
+    {
+      "id": "whc-239",
+      "unescoId": "239",
+      "name": "Group of Monuments at Pattadakal",
+      "url": "https://whc.unesco.org/document/109281",
+      "urlType": "document",
+      "author": "",
+      "copyright": "",
+      "caption": "Group of Monuments at Pattadakal",
+      "extraImageCount": 1,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-234",
+      "unescoId": "234",
+      "name": "Churches and Convents of Goa",
+      "url": "https://whc.unesco.org/document/109264",
+      "urlType": "document",
+      "author": "Francesco Bandarin",
+      "copyright": "UNESCO",
+      "caption": "Churches and Convents of Goa (India)",
+      "extraImageCount": 20,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-255",
+      "unescoId": "255",
+      "name": "Fatehpur Sikri",
+      "url": "https://whc.unesco.org/document/109424",
+      "urlType": "document",
+      "author": "M & G Therin-Weise",
+      "copyright": "M & G Therin-Weise",
+      "caption": "Diwan-i-Khas, Hall of private Audience of the Emperor Akbar, Fatehpur Sikri, Uttar Pradesh, India, UNESCO World Heritage Site Diwan-i-Khas, Hall des audiences privées de l’Empereur Akbar, Fatehpur Sikri, Uttar Pradesh, Inde, Site du Patrimoine Mondial de l’UNESCO Diwan-i-Khas, Die private Audienzhalle, Fatehpur Sikri, Uttar Pradesh, Indien, Welterbe der UNESCO",
+      "extraImageCount": 39,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-241",
+      "unescoId": "241",
+      "name": "Group of Monuments at Hampi",
+      "url": "https://whc.unesco.org/document/109283",
+      "urlType": "document",
+      "author": "Francesco Bandarin",
+      "copyright": "UNESCO",
+      "caption": "Group of Monuments at Hampi (India)",
+      "extraImageCount": 85,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-240",
+      "unescoId": "240",
+      "name": "Khajuraho Group of Monuments",
+      "url": "https://whc.unesco.org/document/118910",
+      "urlType": "document",
+      "author": "Aneta Ribarska",
+      "copyright": "Aneta Ribarska",
+      "caption": "Khajuraho Group of Monuments",
+      "extraImageCount": 19,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-337",
+      "unescoId": "337",
+      "name": "Kaziranga National Park",
+      "url": "https://whc.unesco.org/document/110489",
+      "urlType": "document",
+      "author": "M & G Therin-Weise",
+      "copyright": "M & G Therin-Weise",
+      "caption": "Wild Asian, Asiatic Elephants and Indian or Great One-horned Rhinoceros in the swamp, Kaziranga national park, Assam, India, Elephas maximus, Elephantidae family, Proboscidea Order, Rhinoceros unicornis, Rhinocerotidae family, Perissodactyla Order Eléphants d'Asie sauvage et Rhinocéros indien dans les marais, Parc national de Kaziranga, Assam, Inde Asiatische oder Indische Elefanten und Panzernashorn im Moor, Kaziranga Nationalpark, Assam, Indien",
+      "extraImageCount": 11,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-340",
+      "unescoId": "340",
+      "name": "Keoladeo National Park",
+      "url": "https://whc.unesco.org/document/110540",
+      "urlType": "document",
+      "author": "M & G Therin-Weise",
+      "copyright": "M & G Therin-Weise",
+      "caption": "Sarus Crane, Grus antigone, Gruidae family, Gruiformes order, Keoladeo Ghana National Park, Bharatpur, Rajasthan, India",
+      "extraImageCount": 16,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-338",
+      "unescoId": "338",
+      "name": "Manas Wildlife Sanctuary",
+      "url": "https://whc.unesco.org/document/110508",
+      "urlType": "document",
+      "author": "Kishore Rao",
+      "copyright": "UNESCO",
+      "caption": "Manas Wildlife Sanctuary (India)",
+      "extraImageCount": 21,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/jpeg",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-249",
+      "unescoId": "249",
+      "name": "Group of Monuments at Mahabalipuram",
+      "url": "https://whc.unesco.org/document/109394",
+      "urlType": "document",
+      "author": "",
+      "copyright": "",
+      "caption": "Group of Monuments at Mahabalipuram",
+      "extraImageCount": 11,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-246",
+      "unescoId": "246",
+      "name": "Sun Temple, Konârak",
+      "url": "https://whc.unesco.org/document/125151",
+      "urlType": "document",
+      "author": "Giora Dan",
+      "copyright": "OUR PLACE The World Heritage Collection",
+      "caption": "Sun Temple, Konârak",
+      "extraImageCount": 16,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-242",
+      "unescoId": "242",
+      "name": "Ajanta Caves",
+      "url": "https://whc.unesco.org/document/109368",
+      "urlType": "document",
+      "author": "Bruno Poppe",
+      "copyright": "Bruno Poppe",
+      "caption": "Ajanta Caves (India)",
+      "extraImageCount": 9,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-251",
+      "unescoId": "251",
+      "name": "Agra Fort",
+      "url": "https://whc.unesco.org/document/116895",
+      "urlType": "document",
+      "author": "Tim Schnarr",
+      "copyright": "Limes.Media/Tim Schnarr",
+      "caption": "Agra Fort (India)",
+      "extraImageCount": 36,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-243",
+      "unescoId": "243",
+      "name": "Ellora Caves",
+      "url": "https://whc.unesco.org/document/109377",
+      "urlType": "document",
+      "author": "Bruno Poppe",
+      "copyright": "Bruno Poppe",
+      "caption": "Ellora Caves (India)",
+      "extraImageCount": 8,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    },
+    {
+      "id": "whc-252",
+      "unescoId": "252",
+      "name": "Taj Mahal",
+      "url": "https://whc.unesco.org/document/109419",
+      "urlType": "document",
+      "author": "M & G Therin-Weise",
+      "copyright": "M & G Therin-Weise",
+      "caption": "Taj Mahal",
+      "extraImageCount": 58,
+      "usable": true,
+      "probe": {
+        "status": 200,
+        "contentType": "image/webp",
+        "isImage": true,
+        "bytesRead": 512,
+        "ok": true
+      }
+    }
+  ]
+}

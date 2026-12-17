@@ -1,0 +1,796 @@
+{
+  "resolved": 84,
+  "missing": [
+    "whc-944",
+    "whc-340",
+    "whc-243",
+    "ich-845",
+    "ich-62"
+  ],
+  "note": "Resolved at build time from the Wikipedia/Wikimedia Commons API. Each entry links to its file page for licence details.",
+  "images": {
+    "tn-brihadisvara-thanjavur": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 5849,
+      "height": 3655,
+      "file": "File:Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_(edit).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Brihadisvara_Temple%2C_Thanjavur"
+    },
+    "tn-gangaikondacholapuram": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Gangaikondacholapuram_Temple_4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 5184,
+      "height": 3456,
+      "file": "File:Gangaikondacholapuram_Temple_4.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Gangaikondacholapuram_Temple_4.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Brihadisvara_Temple%2C_Gangaikonda_Cholapuram"
+    },
+    "tn-darasuram-airavatesvara": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/A_different_view_of_Airavatesvara_Temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 8000,
+      "height": 6000,
+      "file": "File:A_different_view_of_Airavatesvara_Temple.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:A_different_view_of_Airavatesvara_Temple.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Airavatesvara_Temple"
+    },
+    "tn-shore-temple": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Shore_Temple_-Mamallapuram_-Tamil_Nadu_-N-TN-C55.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 4974,
+      "height": 3316,
+      "file": "File:Shore_Temple_-Mamallapuram_-Tamil_Nadu_-N-TN-C55.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Shore_Temple_-Mamallapuram_-Tamil_Nadu_-N-TN-C55.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Shore_Temple"
+    },
+    "tn-pancha-rathas": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Five_Rathas_at_Mahaballipuram%2CTamil_Nadu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 2592,
+      "height": 1936,
+      "file": "File:Five_Rathas_at_Mahaballipuram,Tamil_Nadu.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Five_Rathas_at_Mahaballipuram%2CTamil_Nadu.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Pancha_Rathas"
+    },
+    "tn-kailasanathar-kanchipuram": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/7th_century_Sri_Kailashnathar_Temple_Kanchipuram_Tamil_Nadu_India_01_%2811%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 2040,
+      "height": 1358,
+      "file": "File:7th_century_Sri_Kailashnathar_Temple_Kanchipuram_Tamil_Nadu_India_01_(11).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:7th_century_Sri_Kailashnathar_Temple_Kanchipuram_Tamil_Nadu_India_01_%2811%29.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Kailasanathar_Temple%2C_Kanchipuram"
+    },
+    "tn-meenakshi-madurai": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 4365,
+      "height": 1430,
+      "file": "File:An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Meenakshi_Temple%2C_Madurai"
+    },
+    "tn-srirangam-ranganathaswamy": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Ranganathaswamy_temple_tiruchirappalli.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 4435,
+      "height": 3325,
+      "file": "File:Ranganathaswamy_temple_tiruchirappalli.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ranganathaswamy_temple_tiruchirappalli.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Ranganathaswamy_Temple%2C_Srirangam"
+    },
+    "tn-chidambaram-nataraja": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Le_temple_de_Shiva_Nataraja_%28Chidambaram%2C_Inde%29_%2814037020332%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 870,
+      "height": 1171,
+      "file": "File:Le_temple_de_Shiva_Nataraja_(Chidambaram,_Inde)_(14037020332).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Le_temple_de_Shiva_Nataraja_%28Chidambaram%2C_Inde%29_%2814037020332%29.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Thillai_Nataraja_Temple%2C_Chidambaram"
+    },
+    "tn-vellore-fort": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Vellorefort.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 1024,
+      "height": 768,
+      "file": "File:Vellorefort.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Vellorefort.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Vellore_Fort"
+    },
+    "tn-gingee-fort": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Gingee_Fort_Hill_view_from_road.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 5184,
+      "height": 3456,
+      "file": "File:Gingee_Fort_Hill_view_from_road.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Gingee_Fort_Hill_view_from_road.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Gingee_Fort"
+    },
+    "tn-fort-dansborg": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Fort_Dansborg.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 2592,
+      "height": 1944,
+      "file": "File:Fort_Dansborg.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Fort_Dansborg.JPG",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Fort_Dansborg"
+    },
+    "tn-thanjavur-maratha-palace": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Thanjavur_Maratha_Palace-WUS02790.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 4000,
+      "height": 6000,
+      "file": "File:Thanjavur_Maratha_Palace-WUS02790.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Thanjavur_Maratha_Palace-WUS02790.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Thanjavur_Maratha_Palace"
+    },
+    "tn-keeladi": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Keezhady_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 4128,
+      "height": 2322,
+      "file": "File:Keezhady_(1).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Keezhady_%281%29.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Keeladi"
+    },
+    "tn-gulf-of-mannar": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Dugong.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "file": "File:Dugong.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Dugong.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Gulf_of_Mannar_Marine_National_Park"
+    },
+    "tn-mudumalai": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Tiger_Drinking_Pond_Mudumalai_Mar21_DSC01310.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 2099,
+      "height": 1574,
+      "file": "File:Tiger_Drinking_Pond_Mudumalai_Mar21_DSC01310.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Tiger_Drinking_Pond_Mudumalai_Mar21_DSC01310.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Mudumalai_National_Park"
+    },
+    "tn-dhanushkodi": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Final_Dhanush_002.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 768,
+      "height": 496,
+      "file": "File:Final_Dhanush_002.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Final_Dhanush_002.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Dhanushkodi"
+    },
+    "tn-bharatanatyam": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Murugashankari_Leo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+      "width": 782,
+      "height": 1154,
+      "file": "File:Murugashankari_Leo.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Murugashankari_Leo.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Bharatanatyam"
+    },
+    "tn-poompuhar": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Poompuhar-View-from-the-Lighthouse.jpg",
+      "width": 980,
+      "height": 735,
+      "file": "File:Poompuhar-View-from-the-Lighthouse.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Poompuhar-View-from-the-Lighthouse.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Poompuhar"
+    },
+    "tn-point-calimere": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Point_Calimere_aerial.jpg",
+      "width": 1600,
+      "height": 1200,
+      "file": "File:Point_Calimere_aerial.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Point_Calimere_aerial.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Point_Calimere"
+    },
+    "tn-therukoothu": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/MET_DP363734.jpg",
+      "width": 2910,
+      "height": 3880,
+      "file": "File:MET_DP363734.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:MET_DP363734.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Therukoothu"
+    },
+    "tn-karagattam": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Dancers%2CKarakattam%2CTamil_Nadu357.jpeg",
+      "width": 2592,
+      "height": 1444,
+      "file": "File:Dancers,Karakattam,Tamil_Nadu357.jpeg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Dancers%2CKarakattam%2CTamil_Nadu357.jpeg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Karagattam"
+    },
+    "tn-silambam": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Silambam_vector.svg",
+      "width": 684,
+      "height": 481,
+      "file": "File:Silambam_vector.svg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Silambam_vector.svg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Silambam"
+    },
+    "tn-kanchipuram-silk": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Kanchipuram_sarees_%287642282772%29.jpg",
+      "width": 1024,
+      "height": 683,
+      "file": "File:Kanchipuram_sarees_(7642282772).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Kanchipuram_sarees_%287642282772%29.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Kanchipuram_silk_sari"
+    },
+    "tn-swamimalai-bronze": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Swamimalaimuruga6.jpg",
+      "width": 3264,
+      "height": 2448,
+      "file": "File:Swamimalaimuruga6.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Swamimalaimuruga6.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Swamimalai"
+    },
+    "tn-tanjore-painting": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Thanjavur_art_from_south_India.jpg",
+      "width": 2584,
+      "height": 3350,
+      "file": "File:Thanjavur_art_from_south_India.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Thanjavur_art_from_south_India.jpg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Tanjore_painting"
+    },
+    "tn-parai-isai": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Thaarai_Thappattai.jpeg",
+      "width": 4595,
+      "height": 3061,
+      "file": "File:Thaarai_Thappattai.jpeg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Thaarai_Thappattai.jpeg",
+      "credit": "Image via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": "https://en.wikipedia.org/wiki/Parai"
+    },
+    "tn-jallikattu": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Jallikattu.game_madurai.jpg/1920px-Jallikattu.game_madurai.jpg",
+      "file": "File:Jallikattu.game_madurai.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Jallikattu.game_madurai.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Jallikattu"
+    },
+    "whc-927": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Ancient_Buddhist_monasteries_near_Dhamekh_Stupa_Monument_Site%2C_Sarnath.jpg",
+      "file": "File:Ancient_Buddhist_monasteries_near_Dhamekh_Stupa_Monument_Site,_Sarnath.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ancient_Buddhist_monasteries_near_Dhamekh_Stupa_Monument_Site%2C_Sarnath.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Sarnath"
+    },
+    "whc-1739": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Shivneri_fort1.JPG",
+      "file": "File:Shivneri_fort1.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Shivneri_fort1.JPG",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Maratha Military Landscapes of India"
+    },
+    "whc-1711": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Sam2.JPG/1920px-Sam2.JPG",
+      "file": "File:Sam2.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Sam2.JPG",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Moidam"
+    },
+    "whc-1670": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Somanathapura_Keshava_temple.jpg/1920px-Somanathapura_Keshava_temple.jpg",
+      "file": "File:Somanathapura_Keshava_temple.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Somanathapura_Keshava_temple.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Sacred Ensembles of the Hoysalas"
+    },
+    "whc-1375": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Shantiniketan_Bari_of_Rabindranath_Tagore.jpg/1920px-Shantiniketan_Bari_of_Rabindranath_Tagore.jpg",
+      "file": "File:Shantiniketan_Bari_of_Rabindranath_Tagore.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Shantiniketan_Bari_of_Rabindranath_Tagore.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Santiniketan"
+    },
+    "whc-1645": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/DHOLAVIRA_SITE_%2824%29.jpg/1920px-DHOLAVIRA_SITE_%2824%29.jpg",
+      "file": "File:DHOLAVIRA_SITE_(24).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:DHOLAVIRA_SITE_%2824%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Dholavira"
+    },
+    "whc-1570": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Ramappa_Temple_%28Human_Scale%29.jpg/1920px-Ramappa_Temple_%28Human_Scale%29.jpg",
+      "file": "File:Ramappa_Temple_(Human_Scale).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ramappa_Temple_%28Human_Scale%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Ramappa Temple"
+    },
+    "whc-1605": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/1920px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg",
+      "file": "File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Jaipur"
+    },
+    "whc-1480": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Mumbai_03-2016_41_Bombay_High_Court.jpg/1920px-Mumbai_03-2016_41_Bombay_High_Court.jpg",
+      "file": "File:Mumbai_03-2016_41_Bombay_High_Court.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_41_Bombay_High_Court.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Victorian Gothic and Art Deco Ensembles of Mumbai"
+    },
+    "whc-1551": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Ahmedabad_1855.jpg/1920px-Ahmedabad_1855.jpg",
+      "file": "File:Ahmedabad_1855.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ahmedabad_1855.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Historic City of Ahmadabad"
+    },
+    "whc-1513": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Kangch-Goechala.jpg/1920px-Kangch-Goechala.jpg",
+      "file": "File:Kangch-Goechala.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Kangch-Goechala.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Khangchendzonga National Park"
+    },
+    "whc-1321": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Le_Corbusier_%281964%29.jpg",
+      "file": "File:Le_Corbusier_(1964).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Le_Corbusier_%281964%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "The Architectural Work of Le Corbusier"
+    },
+    "whc-1406": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Himalayn_National_Park_01.jpg/1920px-Himalayn_National_Park_01.jpg",
+      "file": "File:Himalayn_National_Park_01.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Himalayn_National_Park_01.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Great Himalayan National Park"
+    },
+    "whc-922": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Rani_ki_vav_02.jpg/1920px-Rani_ki_vav_02.jpg",
+      "file": "File:Rani_ki_vav_02.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Rani_ki_vav_02.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Rani ki Vav"
+    },
+    "whc-247": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Jaipur_03-2016_04_Amber_Fort.jpg/1920px-Jaipur_03-2016_04_Amber_Fort.jpg",
+      "file": "File:Jaipur_03-2016_04_Amber_Fort.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_04_Amber_Fort.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Hill Forts of Rajasthan"
+    },
+    "whc-1342": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/AnaimudiPeak_DSC_4834.jpg/1920px-AnaimudiPeak_DSC_4834.jpg",
+      "file": "File:AnaimudiPeak_DSC_4834.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:AnaimudiPeak_DSC_4834.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Western Ghats"
+    },
+    "whc-231": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Delhi_fort.jpg/1920px-Delhi_fort.jpg",
+      "file": "File:Delhi_fort.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Delhi_fort.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Red Fort"
+    },
+    "whc-945": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Chhatrapati_shivaji_terminus%2C_esterno_01.jpg/1920px-Chhatrapati_shivaji_terminus%2C_esterno_01.jpg",
+      "file": "File:Chhatrapati_shivaji_terminus,_esterno_01.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Chhatrapati_shivaji_terminus%2C_esterno_01.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Chhatrapati Shivaji Terminus"
+    },
+    "whc-1101": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Jain_Temple%2C_Pavagadh_%28cropped%29.jpg",
+      "file": "File:Jain_Temple,_Pavagadh_(cropped).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Jain_Temple%2C_Pavagadh_%28cropped%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Champaner-Pavagadh Archaeological Park"
+    },
+    "whc-925": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Rock_Shelter_8%2C_Bhimbetka_02.jpg/1920px-Rock_Shelter_8%2C_Bhimbetka_02.jpg",
+      "file": "File:Rock_Shelter_8,_Bhimbetka_02.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Rock_Shelter_8%2C_Bhimbetka_02.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Bhimbetka rock shelters"
+    },
+    "whc-1056": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Mahabodhitemple.jpg/1920px-Mahabodhitemple.jpg",
+      "file": "File:Mahabodhitemple.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Mahabodhitemple.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Mahabodhi Temple"
+    },
+    "whc-233": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Qutb_minar_ruins.jpg",
+      "file": "File:Qutb_minar_ruins.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Qutb_minar_ruins.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Qutb Minar complex"
+    },
+    "whc-524": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG/1920px-East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG",
+      "file": "File:East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Sanchi Stupa"
+    },
+    "whc-335": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Glimpse_of_Nanda_Devi_amidst_the_clouds_from_Valley_of_Flowers.jpg/1920px-Glimpse_of_Nanda_Devi_amidst_the_clouds_from_Valley_of_Flowers.jpg",
+      "file": "File:Glimpse_of_Nanda_Devi_amidst_the_clouds_from_Valley_of_Flowers.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Glimpse_of_Nanda_Devi_amidst_the_clouds_from_Valley_of_Flowers.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Nanda Devi and Valley of Flowers National Parks"
+    },
+    "whc-250": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/A_collage_of_Great_living_Chola_temples_UNESCO_heritage_site.jpg/1920px-A_collage_of_Great_living_Chola_temples_UNESCO_heritage_site.jpg",
+      "file": "File:A_collage_of_Great_living_Chola_temples_UNESCO_heritage_site.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:A_collage_of_Great_living_Chola_temples_UNESCO_heritage_site.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Great Living Chola Temples"
+    },
+    "whc-244": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Elephanta_Caves_Trimurti.jpg/1920px-Elephanta_Caves_Trimurti.jpg",
+      "file": "File:Elephanta_Caves_Trimurti.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Elephanta_Caves_Trimurti.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Elephanta Caves"
+    },
+    "whc-452": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Sundarban_Tiger.jpg",
+      "file": "File:Sundarban_Tiger.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Sundarban_Tiger.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Sundarbans National Park"
+    },
+    "whc-239": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Pattadakal_000.JPG/1920px-Pattadakal_000.JPG",
+      "file": "File:Pattadakal_000.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Pattadakal_000.JPG",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Pattadakal"
+    },
+    "whc-234": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Old_Goa%2C_Se_Cathedral%2C_Panoramic_view.jpg/1920px-Old_Goa%2C_Se_Cathedral%2C_Panoramic_view.jpg",
+      "file": "File:Old_Goa,_Se_Cathedral,_Panoramic_view.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Old_Goa%2C_Se_Cathedral%2C_Panoramic_view.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Churches and convents of Goa"
+    },
+    "whc-255": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg/1920px-Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg",
+      "file": "File:Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Fatehpur Sikri"
+    },
+    "whc-241": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg/1920px-Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg",
+      "file": "File:Wide_angle_of_Galigopuram_of_Virupaksha_Temple,_Hampi_(04)_(cropped).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Hampi"
+    },
+    "whc-337": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Beauty_of_Kaziranga_National_Park.jpg/1920px-Beauty_of_Kaziranga_National_Park.jpg",
+      "file": "File:Beauty_of_Kaziranga_National_Park.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Beauty_of_Kaziranga_National_Park.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Kaziranga National Park"
+    },
+    "whc-338": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Manas_landscape_rhino.jpg",
+      "file": "File:Manas_landscape_rhino.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Manas_landscape_rhino.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Manas National Park"
+    },
+    "whc-249": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Mamallapuram_view.jpg",
+      "file": "File:Mamallapuram_view.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Mamallapuram_view.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Group of Monuments at Mahabalipuram"
+    },
+    "whc-246": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Konarka_Temple.jpg/1920px-Konarka_Temple.jpg",
+      "file": "File:Konarka_Temple.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Konarka_Temple.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Konark Sun Temple"
+    },
+    "whc-242": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Ajanta_%2863%29.jpg",
+      "file": "File:Ajanta_(63).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ajanta_%2863%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Ajanta Caves"
+    },
+    "whc-251": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Agra_Fort_2.jpg/1920px-Agra_Fort_2.jpg",
+      "file": "File:Agra_Fort_2.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Agra_Fort_2.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Agra Fort"
+    },
+    "ich-2312": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/The_Rangoli_of_Lights.jpg/1920px-The_Rangoli_of_Lights.jpg",
+      "file": "File:The_Rangoli_of_Lights.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:The_Rangoli_of_Lights.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Diwali"
+    },
+    "ich-2097": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Haft-sin%2C_Nowruz%2C_Still-life-3205068.jpg/1920px-Haft-sin%2C_Nowruz%2C_Still-life-3205068.jpg",
+      "file": "File:Haft-sin,_Nowruz,_Still-life-3205068.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Haft-sin%2C_Nowruz%2C_Still-life-3205068.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Nowruz"
+    },
+    "ich-1962": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Garba_%28dance%29.jpg/1920px-Garba_%28dance%29.jpg",
+      "file": "File:Garba_(dance).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Garba_%28dance%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Garba (dance)"
+    },
+    "ich-703": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/1920px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg",
+      "file": "File:বাগবাজার_সার্বজনীন_দুর্গোৎসব_২০১৮.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Durga Puja in Kolkata"
+    },
+    "ich-1258": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Third_Shahi_Snan_in_Hari_Ki_Pauri.jpg",
+      "file": "File:Third_Shahi_Snan_in_Hari_Ki_Pauri.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Third_Shahi_Snan_in_Hari_Ki_Pauri.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Kumbh Mela"
+    },
+    "ich-1163": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Shiva_Bangalore.jpg",
+      "file": "File:Shiva_Bangalore.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Shiva_Bangalore.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Yoga"
+    },
+    "ich-843": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Pung_Cholom_Manipur.jpg",
+      "file": "File:Pung_Cholom_Manipur.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Pung_Cholom_Manipur.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Meitei Sankirtana"
+    },
+    "ich-839": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Road_Padum_Zanskar_Range_Jun24_A7CR_00818.jpg/1920px-Road_Padum_Zanskar_Range_Jun24_A7CR_00818.jpg",
+      "file": "File:Road_Padum_Zanskar_Range_Jun24_A7CR_00818.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Road_Padum_Zanskar_Range_Jun24_A7CR_00818.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Ladakh"
+    },
+    "ich-340": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Jogis%2C_snake_charmers%2C_Hindoos_of_low_caste%2C_Delhi_%28NYPL_b13409080-1125444%29.jpg/1920px-Jogis%2C_snake_charmers%2C_Hindoos_of_low_caste%2C_Delhi_%28NYPL_b13409080-1125444%29.jpg",
+      "file": "File:Jogis,_snake_charmers,_Hindoos_of_low_caste,_Delhi_(NYPL_b13409080-1125444).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Jogis%2C_snake_charmers%2C_Hindoos_of_low_caste%2C_Delhi_%28NYPL_b13409080-1125444%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Kalbelia"
+    },
+    "ich-337": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Chhau_Nritya_%281%29.jpg/1920px-Chhau_Nritya_%281%29.jpg",
+      "file": "File:Chhau_Nritya_(1).jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Chhau_Nritya_%281%29.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Chhau"
+    },
+    "ich-281": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Ramman_Festival_Celebration_in_Uttarakhand.jpg/1920px-Ramman_Festival_Celebration_in_Uttarakhand.jpg",
+      "file": "File:Ramman_Festival_Celebration_in_Uttarakhand.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ramman_Festival_Celebration_in_Uttarakhand.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Ramman (festival)"
+    },
+    "ich-110": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Ramlila_Dasratha.jpg",
+      "file": "File:Ramlila_Dasratha.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Ramlila_Dasratha.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Ramlila"
+    },
+    "whc-1502": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Nalanda_Univercity.JPG/1920px-Nalanda_Univercity.JPG",
+      "file": "File:Nalanda_Univercity.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Nalanda_Univercity.JPG",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Nalanda district"
+    },
+    "whc-1338": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Jantar_Mantar_at_Jaipur.jpg/1920px-Jantar_Mantar_at_Jaipur.jpg",
+      "file": "File:Jantar_Mantar_at_Jaipur.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_at_Jaipur.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Jantar Mantar, Jaipur"
+    },
+    "whc-232": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Tomb_of_Humayun%2C_Delhi.jpg/1920px-Tomb_of_Humayun%2C_Delhi.jpg",
+      "file": "File:Tomb_of_Humayun,_Delhi.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Tomb_of_Humayun%2C_Delhi.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Humayun's tomb"
+    },
+    "whc-240": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/1_Khajuraho.jpg/1920px-1_Khajuraho.jpg",
+      "file": "File:1_Khajuraho.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:1_Khajuraho.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Khajuraho Group of Monuments"
+    },
+    "whc-252": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1920px-Taj_Mahal_%28Edited%29.jpeg",
+      "file": "File:Taj_Mahal_(Edited).jpeg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Taj Mahal"
+    },
+    "ich-345": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Mudiyettu_at_Kezhoor_kavu_02-02-2013_2-04-33.JPG/1920px-Mudiyettu_at_Kezhoor_kavu_02-02-2013_2-04-33.JPG",
+      "file": "File:Mudiyettu_at_Kezhoor_kavu_02-02-2013_2-04-33.JPG",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Mudiyettu_at_Kezhoor_kavu_02-02-2013_2-04-33.JPG",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Mudiyettu"
+    },
+    "ich-10": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Thoranayudham-_Madras1.jpg/1920px-Thoranayudham-_Madras1.jpg",
+      "file": "File:Thoranayudham-_Madras1.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Thoranayudham-_Madras1.jpg",
+      "credit": "Photograph via Wikimedia Commons contributors",
+      "licence": "See the linked file page for the exact licence",
+      "article": null,
+      "title": "Koodiyattam"
+    }
+  }
+}

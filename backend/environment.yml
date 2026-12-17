@@ -1,0 +1,47 @@
+# HTA backend — reproducible environment spec.
+#
+# IMPORTANT: this file describes a *clean-room* environment for rebuilding the
+# backend on another machine or CI. It is NOT the environment that Task 1
+# installs into. Task 1 adds three packages to the existing `hta_ai` env with
+# pip, after explicit approval. Nothing here activates, recreates or deletes
+# `hta_ai`.
+#
+#   conda env create -f backend/environment.yml      # creates `hta_backend`
+#
+# Python is pinned to the 3.11 series because:
+#   * the existing hta_ai env runs 3.11.18 (cp311 ABI),
+#   * numpy 2.4.6 (installed) supports >=3.11,
+#   * fastapi 0.165.2 requires >=3.11.
+name: hta_backend
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.11
+  - pip>=24
+  - pip:
+      # --- Task 1: RAG core (exact pins) ---
+      - faiss-cpu==1.16.1
+      - ollama==0.6.5
+      - numpy==2.4.6
+      - pydantic>=2.9,<3
+      - pytest>=8,<9
+
+      # --- Stage 6-A: HTTP API (installed; pulls starlette, annotated-doc,
+      #     opentelemetry-api) ---
+      - fastapi==0.165.2
+      - uvicorn==0.55.0
+      - duckdb==2.0.1
+
+      # --- Later phases (kept commented: not installed) ---
+      # - python-dotenv>=1,<2
+      # - slowapi>=0.1.9,<0.2
+      # - orjson>=3.10,<4
+      # - shapely>=2.0,<3
+      # - pyproj>=3.6,<4
+      # - httpx>=0.27,<1
+      # - sqlalchemy>=2,<3
+      # - psycopg[binary]>=3.2,<4
+      # - alembic>=1.13,<2

@@ -1,0 +1,43 @@
+# HTA backend — Task 1 requirements.
+#
+# Scope: load the existing FAISS index + mapping, expose retrieve()/answer().
+# Nothing here downloads models; embeddings and generation are served by a
+# locally running Ollama instance (bge-m3 for vectors, qwen3:8b for answers).
+#
+# Install target: the EXISTING `hta_ai` conda environment, via pip, only after
+# explicit approval. Do not run `conda env update` against hta_ai.
+
+# --- Runtime (Task 1) -------------------------------------------------------
+faiss-cpu==1.16.1
+ollama==0.6.5
+
+# Pinned deliberately. numpy 2.4.6 is the LAST numpy minor that supports
+# Python 3.11 (numpy 2.5+ requires >=3.12). A blind `pip install -U numpy`
+# has no cp311 wheel to install and will fail or attempt a source build.
+numpy==2.4.6
+
+# Required by ollama (>=2.9) and used for the result models.
+pydantic>=2.9,<3
+
+# --- Development ------------------------------------------------------------
+pytest>=8,<9
+
+# --- API layer (Stage 6-A, installed) ---------------------------------------
+# Python >=3.11 required by both.
+fastapi==0.165.2
+uvicorn==0.55.0
+duckdb==2.0.1
+# Pulled automatically by the two above: starlette==1.10.0,
+# annotated-doc==0.0.7, opentelemetry-api==1.46.1.
+# TestClient uses httpx2, which was already installed; no extra test dependency.
+
+# --- Later phases: nothing below is installed yet ---------------------------
+# python-dotenv>=1,<2
+# slowapi>=0.1.9,<0.2
+# orjson>=3.10,<4
+# shapely>=2.0,<3
+# pyproj>=3.6,<4
+# httpx>=0.27,<1
+# sqlalchemy>=2,<3
+# psycopg[binary]>=3.2,<4
+# alembic>=1.13,<2

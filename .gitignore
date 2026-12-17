@@ -1,0 +1,87 @@
+# --- OS / editor -------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.screenshots/
+
+# --- Python ------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# --- Node / frontend ---------------------------------------------------
+node_modules/
+ui/dist/
+ui/.vite/
+*.tsbuildinfo
+
+# --- Secrets / local config -------------------------------------------
+.env
+.env.*
+!.env.example
+*.local
+/.vscode/
+
+# --- Upload only the reviewed datasets ---
+/data/*
+!/data/raw/
+!/data/processed/
+/data/raw/*
+!/data/raw/whc001.csv
+!/data/raw/whc001.geojson
+/data/processed/*
+!/data/processed/osm/
+!/data/processed/whc001_rag_documents/
+/data/processed/osm/*
+!/data/processed/osm/pois.parquet
+!/data/processed/osm/pois.meta.json
+/data/processed/whc001_rag_documents/*
+!/data/processed/whc001_rag_documents/whc001_faiss.index
+!/data/processed/whc001_rag_documents/whc001_faiss_mapping.json
+!/data/processed/whc001_rag_documents/whc001_rag_embeddings.jsonl
+/models/
+/asset-backups/
+/decision_ai/
+/Dataset/
+/backend/reports/
+/main.py
+
+# --- Agent / tooling artifacts ----------------------------------------
+*.tmpdir/
+.write-probe.txt
+
+# --- Scratch / sample downloads ---------------------------------------
+# 460 MB of HuggingFace parquet samples and a 15 MB scratch export: clearly
+# derived, reproducible, and far too large to version.
+.hf_sample/
+temp/
+.sample_arrow2.*
+data/raw/old_file/
+
+# --- Local analysis, experiments and traffic captures ---
+.mypy_cache/
+.ruff_cache/
+*.har
+/tests/
+/notebooks/
+/Dataset/FSQ/sample/
+/data/FSQ/
+/data/temporary/
+/decision_ai/jev_ai/
+/decision_ai/tests/
+
+# --- Local status notes and one-off preparation scripts ---
+/HTA_STATUS_REPORT_*.md
+/HTA_DSH_SETUP.md
+/hta-backend-integration.md
+/hta-backend-intergration.md
+/build_whc001_rag.py
+/check_missing_coordinates.py
+/convert_whc001_to_rag_json.py
+/hta-location.py
+/hta.ipynb
+/validate_whc001_rag.py

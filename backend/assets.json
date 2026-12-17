@@ -1,0 +1,46 @@
+{
+  "snapshot": "2026-12-16",
+  "sources": {
+    "WHC001": "https://data.unesco.org/explore/assets/whc001/view/",
+    "OSM": "https://download.geofabrik.de/asia/india-latest.osm.pbf"
+  },
+  "models": {
+    "bge-m3:latest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "qwen3:8b": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
+  },
+  "versions": {
+    "faiss": "1.16.1",
+    "duckdb": "2.0.1",
+    "numpy": "2.4.6"
+  },
+  "files": {
+    "data/raw/whc001.geojson": {
+      "bytes": 24631428,
+      "sha256": "0f656a7320cf04a2122d41ff7314029898b24f5afdeeb24a5b74788ff42a17d8"
+    },
+    "data/processed/osm/pois.parquet": {
+      "bytes": 5007805,
+      "sha256": "9c71543488669725d6b73000cc853ff978f9acca50c2f3023a976f1214512efd"
+    },
+    "data/processed/osm/pois.meta.json": {
+      "bytes": 898,
+      "sha256": "038c3e85d031d616eb542044eaee7b43e9ea2b5eec3fd577759ac773d22443a5"
+    },
+    "data/raw/osm/india-latest.osm.pbf": {
+      "bytes": 1722017112,
+      "sha256": "fbd21e8861de6493c272eda37e4c0d821321c1af4477b86201468cdede283b1e"
+    },
+    "data/processed/whc001_rag_documents/whc001_faiss.index": {
+      "bytes": 42311725,
+      "sha256": "2911e0250455abeaca97696e056bb5b049476f49c24bad495a07aa41fc3c0520"
+    },
+    "data/processed/whc001_rag_documents/whc001_faiss_mapping.json": {
+      "bytes": 17749450,
+      "sha256": "628d7da4a14c4e9776cc5a6a3552b358ebc23302fc9265ab0034437cb2e74bab"
+    },
+    "data/processed/whc001_rag_documents/whc001_rag_embeddings.jsonl": {
+      "bytes": 160863613,
+      "sha256": "a30967939f804003c0e1539e2f76a5ac1e23f62bf3f319c61cb9352a04643d7c"
+    }
+  }
+}

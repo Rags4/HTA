@@ -1,0 +1,34 @@
+{
+  "scope": "rectangular_extract",
+  "bbox": [
+    75.5,
+    7.8,
+    80.6,
+    14.0
+  ],
+  "bbox_order": [
+    "min_lng",
+    "min_lat",
+    "max_lng",
+    "max_lat"
+  ],
+  "osm_types": [
+    "node"
+  ],
+  "excluded_osm_types": [
+    "way",
+    "relation"
+  ],
+  "administrative_clip": false,
+  "pois": 111220,
+  "named": 89156,
+  "unnamed": 22064,
+  "source": "openstreetmap",
+  "source_file": "india-latest.osm.pbf",
+  "source_bytes": 1722017112,
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "licence": "ODbL-1.0",
+  "built_at": "2026-12-12T12:23:47.274095+00:00",
+  "reconstructed": true,
+  "note": "Node-based OpenStreetMap POIs inside a rectangle, not an administrative boundary. The rectangle spans Tamil Nadu and Puducherry plus parts of neighbouring states. Ways and relations are excluded, so this count is not the region's total POI count."
+}
