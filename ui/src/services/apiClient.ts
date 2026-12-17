@@ -640,13 +640,13 @@ export function detectVoiceSupport(): VoiceAvailability {
       (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition ??
         (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition,
     );
-  const synthesis = typeof window !== "undefined" && "speechSynthesis" in window;
+  const synthesis = typeof window !== "undefined" && Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
 
   return {
     recognition,
     synthesis,
     detail: !recognition
       ? "Live speech recognition is not connected in this prototype."
-      : "Browser speech recognition is available, but it is a local browser feature — not the HTA voice service.",
+      : "Your browser may process audio online.",
   };
 }

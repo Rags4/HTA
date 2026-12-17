@@ -401,25 +401,46 @@ export default function AssistantPage() {
     };
   }, [status.rag]);
 
+  const playbackEnabled = useRef(false);
   useEffect(() => {
+    playbackEnabled.current = voiceReplies && voiceSupport.synthesis;
     return () => {
-      recognitionRef.current?.abort();
-      recognitionRef.current = null;
+      playbackEnabled.current = false;
       if (voiceSupport.synthesis) window.speechSynthesis.cancel();
     };
-  }, [voiceSupport.synthesis]);
+  }, [voiceReplies, voiceSupport.synthesis]);
+
+  const discardRecognition = () => {
+    const active = recognitionRef.current;
+    recognitionRef.current = null;
+    active?.abort();
+  };
+
+  useEffect(() => () => {
+    controllerRef.current?.abort();
+    discardRecognition();
+  }, []);
+
+  const playReply = (text: string, lang: string) => {
+    if (!playbackEnabled.current || !text) return;
+    const failed = () => setVoiceNotice("Voice playback failed. You can read the answer above.");
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      utterance.onerror = ({ error }) => {
+        if (error !== "canceled" && error !== "interrupted") failed();
+      };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      failed();
+    }
+  };
 
   const speak = (message: ChatMessage) => {
-    if (!voiceReplies || !voiceSupport.synthesis) return;
-
     const parts = [message.text, ...(message.sites ?? []).map((site) => site.name)];
     if (message.demo) parts.push(DEMO_NOTE);
-
-    const utterance = new SpeechSynthesisUtterance(parts.filter(Boolean).join(". "));
-    // Catalogue text is English; a future RAG reply follows the chosen language.
-    utterance.lang = message.demo ? "en" : chatLanguage;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    playReply(parts.filter(Boolean).join(". "), message.demo ? "en" : chatLanguage);
   };
 
   const sendStreaming = async (question: string) => {
@@ -504,12 +525,7 @@ export default function AssistantPage() {
         latencyMs: reply.latencyMs,
       }));
 
-      if (voiceReplies && voiceSupport.synthesis && reply.answer) {
-        const utterance = new SpeechSynthesisUtterance(reply.answer);
-        utterance.lang = chatLanguage;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
-      }
+      playReply(reply.answer || streamed, chatLanguage);
     } catch {
       patch((m) => ({
         ...m,
@@ -537,7 +553,8 @@ export default function AssistantPage() {
     if (!question || inFlightRef.current) return;
 
     inFlightRef.current = true;
-    recognitionRef.current?.stop();
+    discardRecognition();
+    setListening(false);
     setMessages((prev) => [...prev, { id: nextMessageId(), role: "user", text: question }]);
     setInput("");
     setVoiceNotice(null);
@@ -657,12 +674,19 @@ export default function AssistantPage() {
       return;
     }
 
-    const recognition = new Recognition();
+    let recognition: BrowserRecognition;
+    try {
+      recognition = new Recognition();
+    } catch {
+      setVoiceNotice("Browser speech is unavailable. Please type your question.");
+      return;
+    }
     recognition.lang = chatLanguage;
     recognition.continuous = false;
     recognition.interimResults = false;
 
     recognition.onresult = (event) => {
+      if (recognitionRef.current !== recognition) return;
       const transcript = event.results[0]?.[0]?.transcript ?? "";
       if (!transcript) return;
       setInput((prev) => (prev.trim() ? `${prev.trim()} ${transcript}` : transcript));
@@ -672,6 +696,8 @@ export default function AssistantPage() {
     };
 
     recognition.onerror = (event) => {
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
       setListening(false);
       setVoiceNotice(
         `Browser speech stopped (${event.error ?? "unknown error"}). HTA's voice service is not connected; please type instead.`,
@@ -679,8 +705,9 @@ export default function AssistantPage() {
     };
 
     recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
       setListening(false);
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      recognitionRef.current = null;
     };
 
     recognitionRef.current = recognition;
@@ -689,9 +716,10 @@ export default function AssistantPage() {
       recognition.start();
       setListening(true);
       setVoiceNotice(
-        "Browser speech, local only. Your browser is listening, not the HTA voice service — HTA does not receive the audio. Review the transcript before sending.",
+        "Listening. Your browser may process audio online. Review the transcript before sending.",
       );
     } catch {
+      recognitionRef.current = null;
       setListening(false);
       setVoiceNotice(
         "The browser would not start speech recognition. HTA's voice service is not connected; please type instead.",
@@ -701,13 +729,14 @@ export default function AssistantPage() {
 
   const clearConversation = () => {
     if (pending) return;
+    discardRecognition();
+    setListening(false);
     setMessages([]);
     setVoiceNotice(null);
     if (voiceSupport.synthesis) window.speechSynthesis.cancel();
   };
 
   const toggleVoiceReplies = () => {
-    if (voiceReplies && voiceSupport.synthesis) window.speechSynthesis.cancel();
     setVoiceReplies(!voiceReplies);
   };
 
@@ -1100,7 +1129,7 @@ export default function AssistantPage() {
                       {listening ? "Stop listening" : "Speak"}
                     </Button>
                     <span className="text-[0.6875rem] text-ink-soft">
-                      {voiceSupport.recognition ? "Browser speech, local only" : "Browser speech unavailable"}
+                      {voiceSupport.recognition ? "Your browser may process audio online" : "Browser speech unavailable"}
                     </span>
                   </div>
                   {pending && ragConnected && (
@@ -1249,7 +1278,7 @@ export default function AssistantPage() {
                 <p className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-bronze">Microphone</p>
                 <p className="mt-1.5 text-[0.75rem] leading-relaxed text-ink-soft">
                   {voiceSupport.recognition
-                    ? "This browser exposes speech recognition. It is a browser feature, labelled “browser speech, local only”; the HTA voice service is not connected."
+                    ? "Your browser may use an online service for speech recognition. HTA receives the transcript when you send it."
                     : "Live speech recognition is not available in this browser, and the HTA voice service is not connected. Please type instead."}
                 </p>
                 <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-ink-soft">
