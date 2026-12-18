@@ -7,6 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/States";
 import { useAppState } from "@/context/AppStateContext";
 import { languages } from "@/i18n/languages";
+import { travelRequest, type TravelResult } from "@/services/travelAssistant";
+import { reviewSavedPlan, savedPlanQuestion, selectPassage, suggestGeneration, type Passage } from "@/services/heritagePassages";
 import { findGuide, type VisitorGuide } from "@/services/visitorGuides";
 import { askAssistantStream, detectVoiceSupport, integrationStatus, probeRag } from "@/services/apiClient";
 import type { AssistantMode, GroundingReport, RagHealth, RagSource } from "@/services/apiClient";
@@ -30,6 +32,9 @@ interface ChatMessage {
   /** true when the reply came from the local catalogue, not the RAG agent. */
   demo?: boolean;
   guide?: VisitorGuide;
+  passage?: Passage;
+  planReview?: boolean;
+  travel?: TravelResult;
   retryLanguage?: string;
   error?: boolean;
   sites?: HeritageSite[];
@@ -356,7 +361,7 @@ function AnswerText({
  * ------------------------------------------------------------------ */
 
 export default function AssistantPage() {
-  const { language, voiceReplies, setVoiceReplies } = useAppState();
+  const { language, voiceReplies, setVoiceReplies, itineraries } = useAppState();
 
   const [chatLanguage, setChatLanguage] = useState(language);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -456,11 +461,15 @@ export default function AssistantPage() {
 
   const speak = (message: ChatMessage) => {
     const parts = [message.text, ...(message.sites ?? []).map((site) => site.name)];
-    if (message.demo) parts.push(DEMO_NOTE);
+    if (message.demo && !message.passage) parts.push(DEMO_NOTE);
     playReply(parts.filter(Boolean).join(". "), message.demo ? "en" : chatLanguage);
   };
 
   const localReply = (id: string, question: string, mode: AssistantMode, retryLanguage?: string): ChatMessage => {
+    if (mode === "retrieval") {
+      const passage = selectPassage(question);
+      return { id, role: "assistant", question, mode, passage, text: passage.text, retryLanguage, demo: true };
+    }
     const result = buildDemoReply(question);
     return {
       id, question, mode, retryLanguage, role: "assistant", demo: true,
@@ -494,7 +503,9 @@ export default function AssistantPage() {
         signal: controller.signal,
         handlers: {
           onActivity: resetTimeout,
-          onSources: (sources, citations) => patch((m) => ({ ...m, sources, citations })),
+          onSources: (sources, citations) => {
+            if (mode === "ai") patch((m) => ({ ...m, sources, citations }));
+          },
           onDelta: (text) => {
             streamed += text;
             patch((m) => ({ ...m, text: m.text + text }));
@@ -524,16 +535,9 @@ export default function AssistantPage() {
       }
 
       if (reply.origin === "retrieval") {
-        patch((m) => ({
-          ...m,
-          streaming: false,
-          text: reply.sources.length
-            ? `Retrieval-only mode generated no answer, by design. These are the ${reply.sources.length} UNESCO passages the search returned, with their relevance scores.`
-            : "Retrieval-only mode returned no passages for this question.",
-          sources: reply.sources,
-          citations: reply.citations,
-          latencyMs: reply.latencyMs,
-        }));
+        const passage = selectPassage(question, reply.sources);
+        patch((m) => ({ ...m, streaming: false, passage, text: passage.text }));
+        playReply(passage.text, "en");
         return;
       }
 
@@ -575,11 +579,18 @@ export default function AssistantPage() {
     const mode = retry?.mode ?? assistantMode;
     const locale = retry?.retryLanguage ?? chatLanguage;
     const id = retry?.id ?? nextMessageId();
+    const saved = savedPlanQuestion(question);
     const guide = mode === "ai" ? findGuide(question, locale) : undefined;
+    const travel = !saved && !guide && travelRequest(question, locale, mode === "retrieval");
     const offline = !ragConnected || (!retry && (health === null || health?.embedAvailable === false));
-    const message: ChatMessage = guide
+    const redirect = saved && mode === "retrieval" ? suggestGeneration(question) : undefined;
+    const message: ChatMessage = redirect
+      ? { id, question, mode, role: "assistant", passage: redirect, text: redirect.text }
+      : saved
+      ? { id, question, mode, role: "assistant", planReview: true, text: reviewSavedPlan(itineraries) }
+      : guide
       ? { id, role: "assistant", text: guide.text, guide }
-      : offline
+      : offline && !travel
         ? localReply(id, question, mode, ragConnected ? locale : undefined)
         : { id, role: "assistant", text: "", streaming: true, mode, question };
 
@@ -600,6 +611,17 @@ export default function AssistantPage() {
     inFlightRef.current = true;
     setPending(true);
     try {
+      if (travel) {
+        const data = await travel;
+        const redirect = mode === "retrieval" && !data.pois.length && data.sites.length < 2
+          ? suggestGeneration(question) : undefined;
+        const reply: ChatMessage = redirect
+          ? { id, question, role: "assistant", mode, passage: redirect, text: data.text + " Try Generated answer for more help." }
+          : { id, role: "assistant", mode, text: data.text, sites: data.sites, travel: data };
+        setMessages(prev => prev.map(item => item.id === id ? reply : item));
+        speak(reply);
+        return;
+      }
       await sendStreaming(question, id, mode, locale);
       if (retry) void probeRag().then(setHealth);
     } finally {
@@ -754,7 +776,7 @@ export default function AssistantPage() {
 
           <div className="mt-5 max-w-3xl">
             <Notice tone="info" icon="info" title="How this page answers">
-              Selected English questions use a saved visitor guide with a source link.
+              English trip questions can use catalogue distances and nearby OpenStreetMap places. Try “Distance and POI from Mahabalipuram to Thanjavur” or “Plan one day in Mahabalipuram”.
               Live answers use UNESCO passages. If the service is unavailable, HTA searches
               the local catalogue. You can retry the original question when the service returns.
             </Notice>
@@ -832,15 +854,19 @@ export default function AssistantPage() {
                           {!isUser && (
                             <div className="mb-1.5 flex flex-wrap items-center gap-2">
                               <Badge
-                                tone={message.error || message.guide ? "neutral" : message.demo ? "demo" : "verified"}
-                                icon={message.error ? "alert" : message.demo || message.guide ? "info" : "check"}
+                                tone={message.error || message.guide || message.travel || message.passage || message.planReview || message.grounding?.withheld ? "neutral" : message.demo ? "demo" : "verified"}
+                                icon={message.error ? "alert" : message.demo || message.guide || message.travel || message.passage || message.planReview || message.grounding?.withheld ? "info" : "check"}
                               >
                                 {message.error
                                   ? "Not completed"
                                   : message.streaming
                                     ? "Answering…"
+                                    : message.planReview ? "Saved itinerary review"
+                                    : message.passage ? message.passage.label
+                                    : message.grounding?.withheld ? "Answer withheld"
                                     : message.demo
                                       ? "Local catalogue"
+                                      : message.travel ? (message.mode === "retrieval" ? "Location evidence" : "Trip information")
                                       : message.guide ? "Visitor guide" : message.mode === "retrieval"
                                         ? "Retrieval only"
                                         : "Answer"}
@@ -853,12 +879,33 @@ export default function AssistantPage() {
                             </div>
                           )}
 
+                          {message.passage?.site && (
+                            <h3 className="mb-2 font-semibold">{message.passage.site.name}</h3>
+                          )}
                           <AnswerText
                             text={message.text}
                             streaming={message.streaming}
                             onCite={(rank) => jumpToSource(message.id, rank)}
                           />
 
+                          {message.passage?.site && (
+                            <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-forest underline">
+                              <Link to={`/site/${message.passage.site.id}`}>View heritage record</Link>
+                              {message.passage.site.sources.filter(source => !/photograph credit/i.test(source.label)).slice(-1).map(source => (
+                                <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a>
+                              ))}
+                            </div>
+                          )}
+                          {message.passage?.suggestAI && message.question && (
+                            <Button type="button" variant="secondary" size="md" className="mt-3" disabled={pending}
+                              onClick={() => {
+                                setAssistantMode("ai");
+                                void send(message.question!, { ...message, mode: "ai" });
+                              }}>
+                              Use Generated answer
+                            </Button>
+                          )}
+                          {message.planReview && <Link to="/planner" className="mt-3 block text-xs font-semibold text-forest underline">Open Planner</Link>}
                           {message.sites && message.sites.length > 0 && (
                             <div className="mt-3">
                               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-bronze">
@@ -996,6 +1043,17 @@ export default function AssistantPage() {
                             </p>
                           )}
 
+                          {message.travel && (
+                            <div className="mt-3 space-y-2 text-xs text-ink-muted">
+                              {message.travel.pois.map(p => (
+                                <a key={p.osm_id} className="block font-semibold text-forest underline"
+                                  href={`https://www.openstreetmap.org/node/${p.osm_id}`} target="_blank" rel="noopener noreferrer">
+                                  {p.name} · OpenStreetMap ↗
+                                </a>
+                              ))}
+                              {message.travel.notices.map(note => <p key={note}>{note}</p>)}
+                            </div>
+                          )}
                           {message.guide && (
                             <a href={message.guide.url} target="_blank" rel="noopener noreferrer"
                               className="mt-3 block text-xs font-semibold text-forest underline">
@@ -1010,7 +1068,7 @@ export default function AssistantPage() {
                               </Button>
                             </div>
                           )}
-                          {message.demo && (
+                          {message.demo && !message.passage && (
                             <p className="mt-3 border-t border-line/70 pt-2 text-[0.6875rem] leading-relaxed text-ink-soft">
                               {DEMO_NOTE}
                             </p>
@@ -1210,7 +1268,7 @@ export default function AssistantPage() {
                 </div>
                 <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-ink-soft">
                   {ragConnected
-                    ? "Passages-only never calls the language model: it returns the retrieved UNESCO chunks with relevance scores. Generated answers cite sources and carry a grounding report."
+                    ? "Passages only shows a matching heritage description or a direct fact without generating text. Use Generated answer for broader questions or a review of your most recent saved itinerary."
                     : "Available once a backend is configured (VITE_HTA_API_URL)."}
                 </p>
               </div>
@@ -1273,7 +1331,7 @@ export default function AssistantPage() {
                 <li>
                   <span className="font-semibold text-ink">Working:</span>{" "}
                   {ragConnected
-                    ? "UNESCO retrieval and grounded answers from the HTA RAG service, retrieved passages with relevance scores, citations to UNESCO records, conversation language selection and saved places."
+                    ? "UNESCO retrieval and grounded answers from the HTA RAG service, heritage descriptions and recorded facts, citations to UNESCO records, conversation language selection and saved places."
                     : "keyword lookup in the local catalogue, citations to site records, conversation language selection and saved places."}
                 </li>
                 <li>

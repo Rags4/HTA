@@ -302,11 +302,17 @@ console.log(`  tail: ${JSON.stringify(log1.slice(-220))}`);
 
 // Badges and <summary> use CSS uppercase, and innerText reports the rendered
 // (transformed) text, so these comparisons must be case-insensitive.
-check("retrieval answer rendered", /retrieval-only mode/i.test(log1), `${log1.length} chars`);
-check("retrieval badge rendered", /retrieval only/i.test(log1));
-check("sources panel rendered", /sources \(\d+\)/i.test(log1));
-check("UNESCO deep link rendered", /unesco/i.test(log1));
-check("matched-because line rendered", /matched because the passage contains/i.test(log1));
+check("description includes the temples", /Airavatesvara Temple at Darasuram/i.test(log1));
+check("description badge rendered", /description/i.test(log1));
+check("no unrelated chunks", !/relevance|matched because|retrieval-only mode/i.test(log1));
+check("UNESCO deep link rendered", await evaluate(`!!document.querySelector('[role="log"] a[href*="whc.unesco.org/en/list/250"]')`));
+check("one heritage record", (log1.match(/view heritage record/ig) ?? []).length === 1);
+await ask("check the Saved itineraries then tell is plan is good");
+const savedLog = (await state()).logText;
+check("saved plan prompts mode switch", /use generated answer/i.test(savedLog) && !/Agrigento|Silk Roads/i.test(savedLog));
+await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Use Generated answer')?.click()`);
+await sleep(350);
+check("generated mode handles local plans", /most recently saved plan|no saved itinerary/i.test((await state()).logText));
 check("stale copy gone", !retrieval.pageText.includes("Not connected: the RAG history agent"));
 console.log("  bubbles scrolled:", await scrollToLastAnswer());
 const shot1 = await screenshot("assistant-retrieval.png");
@@ -360,7 +366,7 @@ if (process.argv.includes("--p1")) {
     await ask("Tell me about the Taj Mahal");
     await sleep(700);
     const offline = (await state()).logText;
-    check("offline catalogue with retry", /retry live answer/i.test(offline) && /local catalogue/i.test(offline));
+    check("offline catalogue with retry", /retry live answer/i.test(offline) && /white marble/i.test(offline));
     check("no internal network error", !/network_error|127[.]0[.]0[.]1:8010/.test(offline));
   } finally {
     await send("Network.setBlockedURLs", { urls: [] });
@@ -368,7 +374,7 @@ if (process.argv.includes("--p1")) {
   const before = (await state()).logText;
   await evaluate(`[...document.querySelectorAll('button')].find(b => /retry live answer/i.test(b.textContent))?.click()`);
   const after = (await waitUntilSettled(30000, before)).logText;
-  check("retry replaces fallback", !/retry live answer/i.test(after) && (after.match(/retrieval-only mode/ig) ?? []).length === 2);
+  check("retry replaces fallback", !/retry live answer/i.test(after) && (after.match(/view heritage record/ig) ?? []).length === 2);
   check("no duplicate user message", (after.match(/Tell me about the Taj Mahal/g) ?? []).length === 1);
   await send("Page.navigate", { url: "http://127.0.0.1:5183/" });
   await sleep(2500);
@@ -406,7 +412,7 @@ if (process.argv.includes("--idle")) {
     const ms = await evaluate("window.idleMs");
     check("silent stream aborted after 45 seconds", ms >= 44500 && ms < 55000, String(ms));
     check("idle timeout offers catalogue and retry", !result.pending &&
-      /retry live answer/i.test(result.logText) && /local catalogue/i.test(result.logText));
+      /retry live answer/i.test(result.logText) && /white marble/i.test(result.logText));
   } finally {
     await evaluate("window.restoreHtaFetch()");
   }
