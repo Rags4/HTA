@@ -355,6 +355,8 @@ export interface StreamDone {
 }
 
 export interface StreamHandlers {
+  /** Includes keep-alive comments while the model is generating. */
+  onActivity?: () => void;
   onMeta?: (meta: StreamMeta) => void;
   onSources?: (sources: RagSource[], citations: Citation[]) => void;
   onDelta?: (text: string) => void;
@@ -516,6 +518,7 @@ export async function askAssistantStream(
     for (;;) {
       const { done: finished, value } = await reader.read();
       if (finished) break;
+      handlers.onActivity?.();
       buffer += decoder.decode(value, { stream: true });
       let boundary = buffer.indexOf("\n\n");
       while (boundary >= 0) {
@@ -541,6 +544,7 @@ export async function askAssistantStream(
     streamError = `stream_error: ${error instanceof Error ? error.message : "read failed"}`;
   }
 
+  if (!done && !streamError) streamError = "stream_error: missing completion event";
   if (streamError) {
     return {
       origin: "error",

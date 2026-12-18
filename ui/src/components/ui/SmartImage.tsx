@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { responsiveImage } from "@/services/responsiveImage";
 import { HeritageArt } from "@/components/ui/HeritageArt";
 import type { HeritageClass } from "@/types/heritage";
 
@@ -59,9 +60,9 @@ export function SmartImage({
       ) : (
         <img
           key={current}
-          src={current}
+          {...responsiveImage(current, priority)}
           alt={alt}
-          sizes={sizes}
+          sizes={sizes ?? (priority ? "(max-width: 960px) 100vw, 960px" : "(max-width: 640px) 90vw, 360px")}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           referrerPolicy="no-referrer"

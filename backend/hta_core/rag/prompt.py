@@ -44,7 +44,7 @@ _LANGUAGE_NAMES = {
 }
 
 
-def build_context(results: Sequence[RetrievedChunk], question: str = "") -> str:
+def build_context(results: Sequence[RetrievedChunk], question: str = "", *, compact: bool = False) -> str:
     """Omit unrelated prose for simple, unambiguous catalogue lookups."""
     if not results:
         return ""
@@ -63,7 +63,18 @@ def build_context(results: Sequence[RetrievedChunk], question: str = "") -> str:
     for position, item in enumerate(results, start=1):
         site = item.site_name or "Unknown site"
         header = f"[Source {position}] Site: {site} | Country: {item.country or 'unknown'} | Category: {item.category or 'unknown'}"
-        blocks.append(header if lookup else f"{header}\n{item.text}")
+        passage = item.text
+        if compact and not lookup and len(passage) > 500:
+            # Preserve source numbering and favour whole sentences matching the question.
+            terms = set(re.findall(r"\w{4,}", question.casefold()))
+            sentences = re.split(r"(?<=[.!?])\s+", passage)
+            best = max(range(len(sentences)), key=lambda i: len(
+                terms.intersection(re.findall(r"\w+", sentences[i].casefold()))
+            ))
+            passage = " ".join(sentences[best:])[:500]
+            if len(passage) == 500:
+                passage = passage.rsplit(" ", 1)[0] + "…"
+        blocks.append(header if lookup else f"{header}\n{passage}")
     return "\n\n".join(blocks)
 
 
@@ -80,19 +91,14 @@ def language_directive(language: str) -> str:
 
 
 def detail_directive(detail: str) -> str:
-    """Length instruction.
-
-    "short" returns nothing: the original prompt already produces concise,
-    two-to-four-sentence answers, so keeping it silent preserves the behaviour
-    validated in Stage 4. "detailed" is the only case that adds text.
-    """
+    """Match answer length to the requested generation budget."""
     if (detail or "").strip().lower() == "detailed":
         return (
             "\nGive a detailed but well-structured explanation. Use at most three "
             "short paragraphs and keep every factual claim tied to the retrieved "
             "context. Cite sources inline as [Source N].\n"
         )
-    return ""
+    return "\nAnswer in one or two concise sentences with inline citations.\n"
 
 
 def build_prompt(
@@ -102,5 +108,6 @@ def build_prompt(
     detail: str = "short",
 ) -> str:
     """Full prompt sent to the chat model."""
-    prompt = SYSTEM_TEMPLATE.format(context=build_context(results, question), question=question.strip())
+    context = build_context(results, question, compact=detail == "short")
+    prompt = SYSTEM_TEMPLATE.format(context=context, question=question.strip())
     return prompt + language_directive(language) + detail_directive(detail)

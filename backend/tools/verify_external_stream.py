@@ -266,7 +266,16 @@ def test_ai_order(runner: Runner, base: str, label: str, expect_cold: bool) -> S
     return holder.get("r")
 
 
-def test_progressive(runner: Runner, result: StreamResult) -> None:
+def test_delivery(runner: Runner, result: StreamResult, strict: bool) -> None:
+    if strict:
+        def buffered() -> str:
+            assert len(result.all_of("delta")) == 1
+            done = result.first("done").data
+            assert done["withheld"] == (not done["grounded"]), done
+            return "one checked response"
+        runner.run("strict mode buffers generated text", buffered)
+        return
+
     def progressive() -> str:
         deltas = result.all_of("delta")
         assert len(deltas) >= 2, f"only {len(deltas)} delta event(s)"
@@ -396,11 +405,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
                 cold = test_ai_order(runner, base, "AI cold", expect_cold=True)
                 if cold is not None:
-                    test_progressive(runner, cold)
+                    test_delivery(runner, cold, info["grounding"]["strict"])
                     print("\n=== WARM RUN (model kept loaded) ===", flush=True)
                     warm = test_ai_order(runner, base, "AI warm", expect_cold=False)
                     if warm is not None:
-                        test_progressive(runner, warm)
+                        test_delivery(runner, warm, info["grounding"]["strict"])
                         cold_ttft = cold.first("delta").at if cold.first("delta") else None
                         warm_ttft = warm.first("delta").at if warm.first("delta") else None
                         if cold_ttft is not None and warm_ttft is not None:

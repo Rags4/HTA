@@ -224,7 +224,11 @@ def run(runner: Runner, with_ai: bool) -> None:
             done = events[-1][1]
             assert done["llm_called"] is True, done
             assert isinstance(done["grounded"], bool), done
-            assert grounding["status"] in {"grounded", "warning", "insufficient", "no_context"}
+            if grounding["status"] == "blocked":
+                from hta_core.rag.grounding import WITHHELD_ANSWER_TEXT
+                assert done["withheld"] and deltas == [WITHHELD_ANSWER_TEXT]
+            else:
+                assert grounding["status"] in {"grounded", "warning", "insufficient", "no_context"}
             ttft_text = f"{ttft:.1f}s" if ttft is not None else "n/a"
             assert ttft is not None and ttft < total, (
                 f"first delta did not arrive before completion (ttft={ttft}, total={total})"

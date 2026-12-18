@@ -35,13 +35,13 @@ What this CANNOT do (documented limitation, surfaced in the API payload)
 
 `HTA_GROUNDING_STRICT`
 ----------------------
-False (default, advisory): the checks always run and the verdict is always
+False (advisory): the checks always run and the verdict is always
 reported, but the response is never blocked or rewritten. `answer.text` is
 returned exactly as the model produced it; `answer.grounded` and
 `answer.grounding.flags` tell the client what to trust. A request never fails
 because of grounding.
 
-True (blocking): if the verdict is not `grounded`, the answer text is withheld
+True (default, blocking): if the verdict is not `grounded`, the answer text is withheld
 and replaced by `WITHHELD_ANSWER_TEXT`, `answer.withheld` is true and
 `grounding.status` becomes "blocked". Retrieval mode is unaffected either way.
 """

@@ -105,6 +105,11 @@ const state = () =>
   })()`);
 
 async function setMode(label) {
+  // Vite can still be loading the Assistant route when the initial delay ends.
+  for (let i = 0; i < 100; i += 1) {
+    if ((await state()).modes.some(([text]) => text === label)) break;
+    await sleep(150);
+  }
   const clicked = await evaluate(`(() => {
     const wanted = ${JSON.stringify(label)};
     const button = [...document.querySelectorAll('button')]
@@ -121,17 +126,17 @@ async function setMode(label) {
     if (match && match[1] === "true") return clicked;
     await sleep(100);
   }
-  return `${clicked}-but-not-active`;
+  throw Error(`Could not activate ${label} (${clicked})`);
 }
 
-async function ask() {
+async function ask(question = QUESTION) {
   const before = (await state()).logText;
   const result = await evaluate(`(() => {
     const box = document.querySelector('#assistant-question');
     if (!box) return 'no-textarea';
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLTextAreaElement.prototype, 'value').set;
-    setter.call(box, ${JSON.stringify(QUESTION)});
+    setter.call(box, ${JSON.stringify(question)});
     box.dispatchEvent(new Event('input', { bubbles: true }));
     const send = [...document.querySelectorAll('button')]
       .find((b) => ['Send', 'Generating…'].includes(b.textContent.trim()));
@@ -182,7 +187,13 @@ function check(name, passed, detail = "") {
   console.log(`  ${passed ? "PASS" : "FAIL"}  ${name}${detail ? `  — ${detail}` : ""}`);
 }
 
+if (process.argv.includes("--p1") && new URL(target.url).origin !== "http://127.0.0.1:5183") {
+  throw Error("Expected local HTA test tab");
+}
 await send("Page.enable");
+if (process.argv.includes("--p1")) {
+  await send("Page.navigate", { url: "http://127.0.0.1:5183/assistant" });
+}
 await send("Runtime.enable");
 await sleep(1500);
 
@@ -233,6 +244,83 @@ if (RUN_AI) {
   console.log("  bubbles scrolled:", await scrollToLastAnswer());
   const shot2 = await screenshot("assistant-ai.png");
   console.log("  screenshot:", shot2);
+}
+
+// Optional outage simulation, restricted to an isolated local test tab.
+if (process.argv.includes("--p1")) {
+  if (new URL(target.url).origin !== "http://127.0.0.1:5183") throw Error("Expected local HTA");
+  await send("Network.enable");
+  await send("Network.setBlockedURLs", { urls: ["*127.0.0.1:8010/*"] });
+  try {
+    await setMode("Generated answer");
+    await ask("What is Bharatanatyam?");
+    check("saved dance guide", /rhythmic footwork/i.test((await state()).logText));
+    await ask("What should I know before visiting a temple?");
+    check("saved temple guide", /footwear area/i.test((await state()).logText));
+    for (const [question, expected] of [
+      ["Plan one day in Madurai", "Thirumalai Nayak Palace"],
+      ["Which Chola temples can I visit near Thanjavur?", "Airavatesvara Temple at Darasuram"],
+      ["What is Kutiyattam?", "Sanskrit theatre tradition"],
+      ["Which living crafts are documented?", "Thatheras of Jandiala Guru"],
+    ]) {
+      await ask(question);
+      check(question, (await state()).logText.includes(expected));
+    }
+    check("guide links", await evaluate(`document.querySelectorAll('[role="log"] a[href^="https://"]').length >= 6`));
+    await setMode("Passages only");
+    await ask("Tell me about the Taj Mahal");
+    await sleep(700);
+    const offline = (await state()).logText;
+    check("offline catalogue with retry", /retry live answer/i.test(offline) && /local catalogue/i.test(offline));
+    check("no internal network error", !/network_error|127[.]0[.]0[.]1:8010/.test(offline));
+  } finally {
+    await send("Network.setBlockedURLs", { urls: [] });
+  }
+  const before = (await state()).logText;
+  await evaluate(`[...document.querySelectorAll('button')].find(b => /retry live answer/i.test(b.textContent))?.click()`);
+  const after = (await waitUntilSettled(30000, before)).logText;
+  check("retry replaces fallback", !/retry live answer/i.test(after) && (after.match(/retrieval-only mode/ig) ?? []).length === 2);
+  check("no duplicate user message", (after.match(/Tell me about the Taj Mahal/g) ?? []).length === 1);
+  await send("Page.navigate", { url: "http://127.0.0.1:5183/" });
+  await sleep(2500);
+  const photos = await evaluate(`[...document.images].map(i => i.currentSrc || i.src)`);
+  check("responsive photos", photos.some(src => /\/thumb\/|\/unesco\/cards\//.test(src)) &&
+    photos.every(src => !src.includes("wikimedia.org") || src.includes("/thumb/") || src.endsWith(".svg")));
+}
+
+// Simulate an accepted stream that stops sending data, including heartbeats.
+if (process.argv.includes("--idle")) {
+  if (new URL(target.url).origin !== "http://127.0.0.1:5183") throw Error("Expected local HTA");
+  await send("Page.navigate", { url: "http://127.0.0.1:5183/assistant" });
+  await sleep(2000);
+  await setMode("Passages only");
+  await evaluate(`(() => {
+    const original = window.fetch;
+    window.restoreHtaFetch = () => { window.fetch = original; };
+    window.fetch = (url, options) => {
+      if (!String(url).endsWith('/v1/assistant/stream')) return original(url, options);
+      window.idleStarted = performance.now();
+      return Promise.resolve(new Response(new ReadableStream({
+        start(controller) {
+          options.signal.addEventListener('abort', () => {
+            window.idleMs = performance.now() - window.idleStarted;
+            controller.error(new DOMException('Aborted', 'AbortError'));
+          }, {once: true});
+        }
+      }), {headers: {'Content-Type': 'text/event-stream'}}));
+    };
+  })()`);
+  try {
+    const before = (await state()).logText;
+    await ask("Tell me about the Taj Mahal");
+    const result = await waitUntilSettled(60000, before);
+    const ms = await evaluate("window.idleMs");
+    check("silent stream aborted after 45 seconds", ms >= 44500 && ms < 55000, String(ms));
+    check("idle timeout offers catalogue and retry", !result.pending &&
+      /retry live answer/i.test(result.logText) && /local catalogue/i.test(result.logText));
+  } finally {
+    await evaluate("window.restoreHtaFetch()");
+  }
 }
 
 const failed = checks.filter((c) => !c.passed);

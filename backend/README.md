@@ -68,9 +68,9 @@ Copy `.env.example` to `.env` (not committed) or export the variables directly:
 | `HTA_MAX_QUESTION_CHARS` | `2000` |
 | `HTA_GROUNDING_MIN_COVERAGE` | `0.55` |
 | `HTA_GROUNDING_MIN_ENTITY_SUPPORT` | `0.85` |
-| `HTA_GROUNDING_STRICT` | `false` (advisory) |
-| `HTA_MAX_OUTPUT_TOKENS_SHORT` | `320` (caps generation time; 32+) |
-| `HTA_MAX_OUTPUT_TOKENS_DETAILED` | `768` (must be ≥ the short cap) |
+| `HTA_GROUNDING_STRICT` | `true` (withhold failed answers) |
+| `HTA_MAX_OUTPUT_TOKENS_SHORT` | `128` (caps generation time; 32+) |
+| `HTA_MAX_OUTPUT_TOKENS_DETAILED` | `384` (must be ≥ the short cap) |
 | `HTA_EMBED_KEEP_ALIVE` | `15m` (per-request keep-alive for `bge-m3`; empty = server default) |
 | `HTA_WARMUP` | `false` (load the chat model in a background thread at startup) |
 | `HTA_MAX_CHUNKS_PER_PROPERTY` | `2` (diversifies results: one site can no longer fill the whole top-k) |
@@ -95,6 +95,27 @@ first with a lower score than rank 2. `rank` is authoritative for display;
 ---
 
 # HTTP API (Stage 6-A)
+
+## Start the local stack on Windows
+
+From the project root in PowerShell, run `./Start-HTA.ps1`. Open
+[the assistant](http://127.0.0.1:5183/assistant) after the readiness message.
+Run the launcher again after a reboot. It reuses listening services and checks
+the two installed Ollama models, API health, strict grounding and frontend.
+It does not install dependencies, stop existing services or register a Windows service.
+New process logs are under `temp/`. If an outdated API is running, stop that
+instance before launching again.
+
+The launcher prefers the project's Windows .venv, then python.exe on PATH.
+Activate hta_ai first if using Conda. Use `-Python 'path\to\python.exe'` for another prepared environment or
+`-ChatModel 'model:tag'` to select an installed chat model. The local default
+is Qwen3 8B. The FAISS index requires the original BGE-M3 embedding model.
+
+Short answers use up to 500 characters per passage in the model prompt.
+Detailed mode keeps full passages. The source cards retain the retrieved text
+in both modes. Some English questions about unspecified places or terms absent
+from the passages return clarification immediately. To run offline regression
+checks from the backend directory, use `python -m tools.verify_p0`.
 
 FastAPI layer over the same `RagService`. One worker, one `IndexStore`, one
 service created during application lifespan.
@@ -153,7 +174,7 @@ Event order:
 |---|---|---|
 | `meta` | mode, question, language, detail, top_k, llm_called, index | immediately |
 | `sources` | sources[] (verbatim chunks), retrieved, distinct_properties, latency_ms | immediately after retrieval |
-| `delta` | `{"text": "…"}` | AI mode only, once per token batch |
+| `delta` | `{"text": "…"}` | AI mode, one checked reply by default |
 | `grounding` | full grounding report | AI mode, after the last delta |
 | `done` | latency_ms, llm_called, grounded, withheld, model, chars | last |
 | `error` | `{"error": {code, message, retryable, mode}}` | only if a failure occurs mid-stream |
@@ -171,13 +192,13 @@ with httpx.stream("POST", "http://127.0.0.1:8010/v1/assistant/stream",
             print(line[5:])
 ```
 
-**Measured on this CPU:** 59 deltas for a 224-char answer. Time-to-first-token
+**Previous advisory-mode measurement:** 59 deltas for a 224-char answer. Time-to-first-token
 was **259 s of a 291 s total** on a cold model — prefill and model load, not
 generation, dominate. Streaming therefore helps mostly once the model is warm;
 it does not by itself remove the long wait. Warm-up at boot and `keep_alive`
 are the next levers.
 
-**`HTA_GROUNDING_STRICT=true`** buffers the answer until the verdict is known,
+**`HTA_GROUNDING_STRICT=true`** (default) buffers the answer until the verdict is known,
 so the deltas arrive only after the check and an ungrounded answer can still be
 withheld (one `delta` carrying the withheld notice, `done.withheld=true`).
 

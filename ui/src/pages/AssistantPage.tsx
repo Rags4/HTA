@@ -7,7 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/States";
 import { useAppState } from "@/context/AppStateContext";
 import { languages } from "@/i18n/languages";
-import { askAssistant, askAssistantStream, detectVoiceSupport, integrationStatus, probeRag } from "@/services/apiClient";
+import { findGuide, type VisitorGuide } from "@/services/visitorGuides";
+import { askAssistantStream, detectVoiceSupport, integrationStatus, probeRag } from "@/services/apiClient";
 import type { AssistantMode, GroundingReport, RagHealth, RagSource } from "@/services/apiClient";
 import {
   allSites,
@@ -28,6 +29,8 @@ interface ChatMessage {
   text: string;
   /** true when the reply came from the local catalogue, not the RAG agent. */
   demo?: boolean;
+  guide?: VisitorGuide;
+  retryLanguage?: string;
   error?: boolean;
   sites?: HeritageSite[];
   totalMatches?: number;
@@ -50,8 +53,7 @@ function nextMessageId(): string {
   return `msg-${Date.now()}-${messageSequence}`;
 }
 
-const DEMO_NOTE =
-  "This is a catalogue lookup over the local dataset — not the HTA RAG history agent — so it can only repeat what these records say; visitor logistics and real-time data are not connected.";
+const DEMO_NOTE = "Local catalogue results may omit recent changes. Check with the site before travelling.";
 
 const SUGGESTED_QUESTIONS = [
   "Which Chola temples can I visit near Thanjavur?",
@@ -443,35 +445,40 @@ export default function AssistantPage() {
     playReply(parts.filter(Boolean).join(". "), message.demo ? "en" : chatLanguage);
   };
 
-  const sendStreaming = async (question: string) => {
-    const assistantId = nextMessageId();
+  const localReply = (id: string, question: string, mode: AssistantMode, retryLanguage?: string): ChatMessage => {
+    const result = buildDemoReply(question);
+    return {
+      id, question, mode, retryLanguage, role: "assistant", demo: true,
+      text: (retryLanguage ? "The live assistant is unavailable. " : "") + result.lead,
+      sites: result.sites, totalMatches: result.total,
+    };
+  };
+
+  const sendStreaming = async (question: string, assistantId: string, mode: AssistantMode, locale: string) => {
     const patch = (updater: (m: ChatMessage) => ChatMessage) =>
       setMessages((prev) => prev.map((m) => (m.id === assistantId ? updater(m) : m)));
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: assistantId,
-        role: "assistant",
-        text: "",
-        streaming: true,
-        mode: assistantMode,
-        question,
-        demo: false,
-        sources: [],
-        citations: [],
-      },
-    ]);
+    const fallback = () => patch(() => localReply(assistantId, question, mode, locale));
 
     const controller = new AbortController();
     controllerRef.current = controller;
     let streamed = "";
+    let timedOut = false;
+    let timer: number;
+    const resetTimeout = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 45000);
+    };
+    resetTimeout();
 
     try {
-      const reply = await askAssistantStream(question, chatLanguage, {
-        mode: assistantMode,
+      const reply = await askAssistantStream(question, locale, {
+        mode,
         signal: controller.signal,
         handlers: {
+          onActivity: resetTimeout,
           onSources: (sources, citations) => patch((m) => ({ ...m, sources, citations })),
           onDelta: (text) => {
             streamed += text;
@@ -481,6 +488,7 @@ export default function AssistantPage() {
         },
       });
 
+      if (timedOut) return fallback();
       const aborted = (reply.detail ?? "").startsWith("aborted");
       if (aborted) {
         patch((m) => ({
@@ -492,12 +500,11 @@ export default function AssistantPage() {
       }
 
       if (reply.origin === "error") {
-        patch((m) => ({
-          ...m,
-          streaming: false,
-          error: true,
-          text: `The assistant could not answer. ${reply.detail ?? ""}`.trim(),
-        }));
+        if (/^(?:invalid_|question_too_long|http_4(?:00|22))/.test(reply.detail ?? "")) {
+          patch((m) => ({ ...m, streaming: false, error: true, text: "Please shorten or rephrase your question." }));
+        } else {
+          fallback();
+        }
         return;
       }
 
@@ -525,15 +532,12 @@ export default function AssistantPage() {
         latencyMs: reply.latencyMs,
       }));
 
-      playReply(reply.answer || streamed, chatLanguage);
+      playReply(reply.answer || streamed, locale);
     } catch {
-      patch((m) => ({
-        ...m,
-        streaming: false,
-        error: true,
-        text: "The streaming connection failed before the answer completed. Nothing was invented to fill the gap.",
-      }));
+      if (!controller.signal.aborted || timedOut) fallback();
+      else patch((m) => ({ ...m, streaming: false, text: "Generation stopped." }));
     } finally {
+      window.clearTimeout(timer!);
       controllerRef.current = null;
     }
   };
@@ -548,93 +552,40 @@ export default function AssistantPage() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const send = async (raw: string) => {
+  const send = async (raw: string, retry?: ChatMessage) => {
     const question = raw.trim();
     if (!question || inFlightRef.current) return;
 
-    inFlightRef.current = true;
-    discardRecognition();
-    setListening(false);
-    setMessages((prev) => [...prev, { id: nextMessageId(), role: "user", text: question }]);
-    setInput("");
-    setVoiceNotice(null);
-    setPending(true);
+    const mode = retry?.mode ?? assistantMode;
+    const locale = retry?.retryLanguage ?? chatLanguage;
+    const id = retry?.id ?? nextMessageId();
+    const guide = mode === "ai" ? findGuide(question, locale) : undefined;
+    const offline = !ragConnected || (!retry && (health === null || health?.embedAvailable === false));
+    const message: ChatMessage = guide
+      ? { id, role: "assistant", text: guide.text, guide }
+      : offline
+        ? localReply(id, question, mode, ragConnected ? locale : undefined)
+        : { id, role: "assistant", text: "", streaming: true, mode, question };
 
-    if (ragConnected) {
-      try {
-        await sendStreaming(question);
-      } finally {
-        inFlightRef.current = false;
-        setPending(false);
-      }
+    if (!retry) {
+      discardRecognition();
+      setListening(false);
+      setInput("");
+      setVoiceNotice(null);
+      const user: ChatMessage = { id: nextMessageId(), role: "user", text: question };
+      setMessages((prev) => [...prev, user, message]);
+    } else {
+      setMessages((prev) => prev.map((item) => item.id === id ? message : item));
+    }
+    if (!message.streaming) {
+      speak(message);
       return;
     }
-
+    inFlightRef.current = true;
+    setPending(true);
     try {
-      const reply = await askAssistant(question, chatLanguage, { mode: assistantMode });
-      let message: ChatMessage;
-
-      if (reply.origin === "rag" && reply.answer.trim()) {
-        message = {
-          id: nextMessageId(),
-          role: "assistant",
-          text: reply.answer.trim(),
-          citations: reply.citations,
-          sources: reply.sources,
-          grounding: reply.grounding,
-          latencyMs: reply.latencyMs,
-          mode: "ai",
-          demo: false,
-        };
-      } else if (reply.origin === "retrieval") {
-        message = {
-          id: nextMessageId(),
-          role: "assistant",
-          text:
-            reply.sources.length > 0
-              ? `Retrieval-only mode generated no answer, by design. These are the ${reply.sources.length} UNESCO passages the search returned, with their relevance scores.`
-              : "Retrieval-only mode returned no passages for this question.",
-          citations: reply.citations,
-          sources: reply.sources,
-          latencyMs: reply.latencyMs,
-          mode: "retrieval",
-          demo: false,
-        };
-      } else if (reply.origin === "error") {
-        message = {
-          id: nextMessageId(),
-          role: "assistant",
-          text:
-            `The assistant could not answer. ${reply.detail ?? ""}`.trim() +
-            (assistantMode === "ai"
-              ? " Retrieval-only mode may still work — switch it under “Answer mode”."
-              : ""),
-          error: true,
-        };
-      } else {
-        const demo = buildDemoReply(question);
-        message = {
-          id: nextMessageId(),
-          role: "assistant",
-          text: demo.lead,
-          sites: demo.sites,
-          totalMatches: demo.total,
-          demo: true,
-        };
-      }
-
-      setMessages((prev) => [...prev, message]);
-      speak(message);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextMessageId(),
-          role: "assistant",
-          text: "The assistant request did not complete, so no answer was generated. Nothing was invented to fill the gap. Please try again.",
-          error: true,
-        },
-      ]);
+      await sendStreaming(question, id, mode, locale);
+      if (retry) void probeRag().then(setHealth);
     } finally {
       inFlightRef.current = false;
       setPending(false);
@@ -757,8 +708,8 @@ export default function AssistantPage() {
                     : health.chatAvailable
                     ? `Live RAG · ${health.chatModel ?? "chat model"}`
                     : "Live RAG · retrieval only"
-                  : health === undefined ? "Checking RAG" : "RAG unreachable"
-                : "Demo reply mode"}
+                  : health === undefined ? "Checking RAG" : "Offline · local catalogue"
+                : "Local catalogue"}
             </Badge>
           </div>
 
@@ -767,9 +718,7 @@ export default function AssistantPage() {
           </h1>
           <p className="lede mt-3 max-w-3xl">
             Ask about a place, a dynasty, a living tradition or a heritage class.{" "}
-            {ragConnected
-              ? "A RAG endpoint is configured for this build; if it fails, replies fall back to the catalogue and are labelled as demo."
-              : "No RAG history agent is connected yet, so every answer is a clearly labelled catalogue lookup over the local records — not a generated historical answer."}
+            Try a question about Bharatanatyam or temple etiquette, or search for a heritage site.
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2">
@@ -787,20 +736,9 @@ export default function AssistantPage() {
 
           <div className="mt-5 max-w-3xl">
             <Notice tone="info" icon="info" title="How this page answers">
-              {ragConnected ? (
-                <>
-                  Answers come from the HTA RAG service: relevant UNESCO passages are retrieved first, then a
-                  generated answer is produced and checked against those passages. Every reply shows its retrieved
-                  passages, relevance scores and grounding report. Real-time data (weather, crowds, opening hours,
-                  prices, transport) is still not connected and is never invented.
-                </>
-              ) : (
-                <>
-                  The chat loop, language selection and citations are local. No RAG history agent is connected in this
-                  build, so answers are a catalogue lookup over the local records, labelled{" "}
-                  <span className="font-semibold text-ink">Demo reply</span>. Real-time data is never invented here.
-                </>
-              )}
+              Selected English questions use a saved visitor guide with a source link.
+              Live answers use UNESCO passages. If the service is unavailable, HTA searches
+              the local catalogue. You can retry the original question when the service returns.
             </Notice>
           </div>
         </div>
@@ -846,7 +784,7 @@ export default function AssistantPage() {
                   <p className="mt-1 max-w-sm text-[0.8125rem] leading-relaxed text-ink-soft">
                     {ragConnected
                       ? "Ask about a place, dynasty, tradition or heritage class. Answers are retrieved from the UNESCO corpus first, then generated and grounded against those passages."
-                      : "Try a place, dynasty, living tradition or heritage class. No history agent is connected, so answers come from a local catalogue lookup and are labelled as demo."}
+                      : "Try a place, dynasty, living tradition or heritage class. Search the local catalogue or read a saved visitor guide."}
                   </p>
                 </div>
               ) : (
@@ -876,16 +814,16 @@ export default function AssistantPage() {
                           {!isUser && (
                             <div className="mb-1.5 flex flex-wrap items-center gap-2">
                               <Badge
-                                tone={message.error ? "neutral" : message.demo ? "demo" : "verified"}
-                                icon={message.error ? "alert" : message.demo ? "info" : "check"}
+                                tone={message.error || message.guide ? "neutral" : message.demo ? "demo" : "verified"}
+                                icon={message.error ? "alert" : message.demo || message.guide ? "info" : "check"}
                               >
                                 {message.error
                                   ? "Not completed"
                                   : message.streaming
                                     ? "Answering…"
                                     : message.demo
-                                      ? "Demo reply"
-                                      : message.mode === "retrieval"
+                                      ? "Local catalogue"
+                                      : message.guide ? "Visitor guide" : message.mode === "retrieval"
                                         ? "Retrieval only"
                                         : "Answer"}
                               </Badge>
@@ -1040,6 +978,20 @@ export default function AssistantPage() {
                             </p>
                           )}
 
+                          {message.guide && (
+                            <a href={message.guide.url} target="_blank" rel="noopener noreferrer"
+                              className="mt-3 block text-xs font-semibold text-forest underline">
+                              {message.guide.label}
+                            </a>
+                          )}
+                          {message.retryLanguage && message.question && (
+                            <div className="mt-3">
+                              <Button type="button" variant="secondary" size="md" disabled={pending}
+                                onClick={() => void send(message.question!, message)}>
+                                Retry live answer
+                              </Button>
+                            </div>
+                          )}
                           {message.demo && (
                             <p className="mt-3 border-t border-line/70 pt-2 text-[0.6875rem] leading-relaxed text-ink-soft">
                               {DEMO_NOTE}

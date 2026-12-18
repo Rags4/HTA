@@ -35,10 +35,31 @@ from .types import Answer, Citation, RetrievedChunk
 HEALTH_CACHE_TTL_SECONDS = 5.0
 
 
-def _clarification(question: str, language: str) -> str | None:
+_MISSING_TERM = (
+    "I couldn't find that term in the retrieved passages. "
+    "Can you give a related heritage site or another spelling?"
+)
+
+
+def _clarification(question: str, language: str, results: list[RetrievedChunk]) -> str | None:
     """A stateless request cannot resolve a bare site reference."""
     if language.lower().split("-")[0] != "en":
         return None
+    # A stateless assistant cannot infer local rules from a building type.
+    visit = re.fullmatch(
+        r"(?:what (?:should|do) I (?:know|need to know|wear)|any tips) before visiting "
+        r"(?:a|the|this|that) (temple|mosque|church|shrine|monastery)[?.!]*",
+        question.strip(), re.I,
+    )
+    if visit:
+        return f"Which {visit[1].lower()} are you visiting? Please share its name or location."
+    # Skip generation for single-term definitions with no matching evidence.
+    term = re.fullmatch(r"(?:what is|define) (?:an? |the )?([a-zA-Z]{4,})[?.!]*", question.strip(), re.I)
+    if term and not any(
+        re.search(rf"\b{term[1]}\b", f"{item.site_name} {item.country} {item.category} {item.text}", re.I)
+        for item in results
+    ):
+        return _MISSING_TERM
     match = re.fullmatch(
         r"(?:when was|who (?:built|founded)|where is|how old is|tell me about)\s+"
         r"(?:the|this|that)\s+(temple|fort|palace|monument|church|site|mosque|castle)"
@@ -229,7 +250,7 @@ class RagService:
             )
 
         # ---- Mode 1: AI-generated answer --------------------------------
-        clarification = _clarification(text, language)
+        clarification = _clarification(text, language, results)
         if clarification:
             composed = Answer(answer=clarification, language=language, model="clarification")
         else:
@@ -246,7 +267,8 @@ class RagService:
         withheld = False
         answer_text = composed.answer
         if clarification:
-            report = replace(report, status="insufficient", flags=("ambiguous_site",), is_grounded=False)
+            flag = "insufficient_context" if clarification == _MISSING_TERM else "ambiguous_site"
+            report = replace(report, status="insufficient", flags=(flag,), is_grounded=False)
         elif self._settings.grounding_strict and not report.is_grounded:
             withheld = True
             report = replace(report, status="blocked", withheld=True)
@@ -329,7 +351,7 @@ class RagService:
         sources = tuple(
             SourceItem.from_chunk(rank, chunk) for rank, chunk in enumerate(results, start=1)
         )
-        clarification = _clarification(text, language) if parsed_mode is ResponseMode.AI else None
+        clarification = _clarification(text, language, results) if parsed_mode is ResponseMode.AI else None
         yield {
             "event": "meta",
             "data": {
@@ -395,13 +417,15 @@ class RagService:
 
         withheld = False
         if clarification:
-            report = replace(report, status="insufficient", flags=("ambiguous_site",), is_grounded=False)
+            flag = "insufficient_context" if clarification == _MISSING_TERM else "ambiguous_site"
+            report = replace(report, status="insufficient", flags=(flag,), is_grounded=False)
         if not emit_deltas and (report.is_grounded or clarification):
             yield {"event": "delta", "data": {"text": answer_text}}
         elif not emit_deltas:
             withheld = True
             report = replace(report, status="blocked", withheld=True)
-            yield {"event": "delta", "data": {"text": WITHHELD_ANSWER_TEXT}}
+            answer_text = WITHHELD_ANSWER_TEXT
+            yield {"event": "delta", "data": {"text": answer_text}}
 
         yield {"event": "grounding", "data": report.to_dict()}
         yield {

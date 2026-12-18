@@ -45,7 +45,10 @@ OSM_POIS_ENV = "HTA_OSM_POIS"
 def _as_bool(raw: str | None, default: bool) -> bool:
     if raw is None or not str(raw).strip():
         return default
-    return str(raw).strip().lower() in ("1", "true", "yes", "on")
+    value = str(raw).strip().lower()
+    if value in ("0", "false", "no", "off"):
+        return False
+    return default or value in ("1", "true", "yes", "on")
 
 
 def _as_float(raw: str | None, default: float, name: str) -> float:
@@ -86,20 +89,20 @@ class Settings:
     grounding_min_entity_support: float = 0.85
     """HTA_GROUNDING_STRICT.
 
-    False (default) = advisory: grounding checks always run and are reported,
+    False = advisory: grounding checks always run and are reported,
     but the answer is never withheld or rewritten and a request never fails
-    because of grounding. True = blocking: an ungrounded answer is replaced by
+    because of grounding. True (default) = blocking: an ungrounded answer is replaced by
     a safe notice and grounding.status becomes "blocked". See
     hta_core/rag/grounding.py for the full contract.
     """
-    grounding_strict: bool = False
+    grounding_strict: bool = True
 
     # --- Stage 6-C follow-ups ---------------------------------------------
     # Bounds generation time: at ~1.4-1.9 tokens/s an uncapped "short" answer
-    # has run to 450 tokens (~225 s). Caps are deliberately generous; they
-    # exist to stop runaway output, not to shorten normal replies.
-    max_output_tokens_short: int = 320
-    max_output_tokens_detailed: int = 768
+    # has run to 450 tokens (~225 s). Short replies use a tighter CPU budget. Both caps
+    # bound generation work.
+    max_output_tokens_short: int = 128
+    max_output_tokens_detailed: int = 384
     """Per-request `keep_alive` for the embedding model.
 
     The chat model is pinned for 8 h by the Ollama server setting; pinning
@@ -240,12 +243,12 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         grounding_min_entity_support=_as_float(
             source.get(GROUNDING_ENTITY_ENV), 0.85, GROUNDING_ENTITY_ENV
         ),
-        grounding_strict=_as_bool(source.get(GROUNDING_STRICT_ENV), False),
+        grounding_strict=_as_bool(source.get(GROUNDING_STRICT_ENV), True),
         max_output_tokens_short=_as_int(
-            source.get(MAX_OUTPUT_SHORT_ENV), 320, MAX_OUTPUT_SHORT_ENV
+            source.get(MAX_OUTPUT_SHORT_ENV), 128, MAX_OUTPUT_SHORT_ENV
         ),
         max_output_tokens_detailed=_as_int(
-            source.get(MAX_OUTPUT_DETAILED_ENV), 768, MAX_OUTPUT_DETAILED_ENV
+            source.get(MAX_OUTPUT_DETAILED_ENV), 384, MAX_OUTPUT_DETAILED_ENV
         ),
         embed_keep_alive=(source.get(EMBED_KEEP_ALIVE_ENV) or "15m").strip(),
         warmup_on_start=_as_bool(source.get(WARMUP_ENV), False),
