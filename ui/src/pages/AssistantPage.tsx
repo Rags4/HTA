@@ -69,6 +69,12 @@ const SUGGESTED_QUESTIONS = [
  * Browser speech types (not part of the standard TS DOM library)
  * ------------------------------------------------------------------ */
 
+const speechLocales: Record<string, string> = { en: "en-IN", ta: "ta-IN", hi: "hi-IN" };
+const withheldNotices: Record<string, string> = {
+  ta: "பதிலை ஆதாரங்களுடன் சரிபார்க்க முடியவில்லை. மூலத் தகவல்களைப் படிக்கவும்.",
+  hi: "स्रोतों से उत्तर की पुष्टि नहीं हो सकी। कृपया मूल जानकारी पढ़ें।",
+};
+
 interface BrowserRecognitionResultEvent {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
 }
@@ -427,8 +433,17 @@ export default function AssistantPage() {
     if (!playbackEnabled.current || !text) return;
     const failed = () => setVoiceNotice("Voice playback failed. You can read the answer above.");
     try {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang;
+      const locale = speechLocales[lang] ?? lang;
+      const voices = window.speechSynthesis.getVoices();
+      const voice = voices.find(v => v.lang.toLowerCase() === locale.toLowerCase()) ??
+        voices.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === lang);
+      if (!voice && voices.length) {
+        setVoiceNotice("No matching browser voice is available. You can read the answer above.");
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(text.replace(/\[Source\s+\d+\]/g, "").trim());
+      utterance.lang = voice?.lang ?? locale;
+      if (voice) utterance.voice = voice;
       utterance.onerror = ({ error }) => {
         if (error !== "canceled" && error !== "interrupted") failed();
       };
@@ -522,17 +537,18 @@ export default function AssistantPage() {
         return;
       }
 
+      const spoken = (reply.grounding?.withheld && withheldNotices[locale]) || reply.answer || streamed;
       patch((m) => ({
         ...m,
         streaming: false,
-        text: reply.answer || streamed || m.text,
+        text: spoken || m.text,
         sources: reply.sources.length ? reply.sources : m.sources,
         citations: reply.citations.length ? reply.citations : m.citations,
         grounding: reply.grounding ?? m.grounding,
         latencyMs: reply.latencyMs,
       }));
 
-      playReply(reply.answer || streamed, locale);
+      playReply(spoken, locale);
     } catch {
       if (!controller.signal.aborted || timedOut) fallback();
       else patch((m) => ({ ...m, streaming: false, text: "Generation stopped." }));
@@ -632,7 +648,8 @@ export default function AssistantPage() {
       setVoiceNotice("Browser speech is unavailable. Please type your question.");
       return;
     }
-    recognition.lang = chatLanguage;
+    if (voiceSupport.synthesis) window.speechSynthesis.cancel();
+    recognition.lang = speechLocales[chatLanguage] ?? chatLanguage;
     recognition.continuous = false;
     recognition.interimResults = false;
 
@@ -657,6 +674,7 @@ export default function AssistantPage() {
 
     recognition.onend = () => {
       if (recognitionRef.current !== recognition) return;
+      setVoiceNotice("Listening stopped. Review the text before sending.");
       setListening(false);
       recognitionRef.current = null;
     };
@@ -779,7 +797,7 @@ export default function AssistantPage() {
                     <Icon name="spark" size={22} />
                   </span>
                   <p className="mt-3 font-display text-lg font-semibold text-ink">
-                    Ask about Tamil Nadu&rsquo;s heritage
+                    Ask about heritage around the world
                   </p>
                   <p className="mt-1 max-w-sm text-[0.8125rem] leading-relaxed text-ink-soft">
                     {ragConnected
@@ -860,7 +878,7 @@ export default function AssistantPage() {
                                     </Link>
                                     <p className="mt-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-bronze">
                                       {site.subtype} &middot;{" "}
-                                      {site.location.district || site.location.state || "India"}
+                                      {site.location.district || site.location.state || site.location.country}
                                     </p>
                                     <p className="mt-1 line-clamp-2 text-[0.75rem] leading-relaxed text-ink-soft">
                                       {site.summary}
@@ -1130,7 +1148,14 @@ export default function AssistantPage() {
                   <select
                     id="assistant-language"
                     value={chatLanguage}
-                    onChange={(event) => setChatLanguage(event.target.value)}
+                    disabled={pending}
+                    onChange={(event) => {
+                      discardRecognition();
+                      setListening(false);
+                      setVoiceNotice(null);
+                      if (voiceSupport.synthesis) window.speechSynthesis.cancel();
+                      setChatLanguage(event.target.value);
+                    }}
                     className="h-11 w-full appearance-none rounded-xl border border-line bg-ivory px-3 pr-9 text-sm text-ink shadow-card focus:border-bronze/70 focus:outline-none focus-visible:outline-offset-2"
                   >
                     {languages.map((option) => (
@@ -1197,13 +1222,14 @@ export default function AssistantPage() {
                       Speak replies
                     </p>
                     <p className="mt-0.5 text-[0.6875rem] text-ink-soft">
-                      {voiceReplies ? "On — browser voice" : "Off"}
+                      {!voiceSupport.synthesis ? "Browser playback unavailable" : voiceReplies ? "On — browser voice" : "Off"}
                     </p>
                   </div>
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={voiceReplies}
+                    disabled={!voiceSupport.synthesis}
+                    aria-checked={voiceSupport.synthesis && voiceReplies}
                     aria-labelledby="voice-replies-label"
                     onClick={toggleVoiceReplies}
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border px-1 transition-colors ${

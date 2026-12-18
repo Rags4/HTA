@@ -299,3 +299,52 @@ From the repository root on the HTA development machine, check existing processe
 
 `environment.yml` describes a clean-room rebuild named **`hta_backend`**. It is
 not the existing `hta_ai` environment and must not be used to modify it.
+
+## Optional BGE Reranker v2 M3
+
+Disabled by default. From backend with the existing Python environment, install
+the optional packages into an isolated folder and fetch the public INT8 ONNX
+conversion. The downloader and loader verify both SHA-256 digests. Model source
+is [onnx-community](https://huggingface.co/onnx-community/bge-reranker-v2-m3-ONNX/tree/6f5ff65298512715a1e669753bc754d2bc8f367b).
+The cache is ignored by Git. Allow about 588 MB for the weights and tokenizer
+plus runtime packages.
+
+```powershell
+python -m pip install --target .reranker/packages -r requirements-reranker.txt
+$env:PYTHONPATH = "$(Resolve-Path .reranker/packages);$env:PYTHONPATH"
+python -m tools.fetch_reranker
+python -m tools.benchmark_reranker
+$env:HTA_NEURAL_RERANK = 'true'
+```
+
+Launch the backend from that shell. Set HTA_NEURAL_RERANK=false and restart
+to revert. The benchmark compares the same six queries using cached local
+embeddings, excluding embedding time and answer generation. It requires Ollama
+and the FAISS assets. The first neural query includes checksum and model loading.
+Run python -m unittest tools.verify_rerank for offline regression tests.
+
+Both retrieval-only and generated answers use the same shortlist. The encoder
+scores up to six candidates per request, one pair at a time, with two CPU threads
+and a 256-token pair limit. Longer passages may lose evidence at the end.
+Explicit category constraints and the primary site description take precedence.
+For site overviews only supporting passages are reranked. The displayed scores
+remain original cosine similarities. Failed model loading or inference logs an
+error and uses catalogue ranking until restart. No user questions are sent to
+Hugging Face. Each backend process loads its own copy.
+
+## Multilingual history and categories
+
+Choose Tamil or Hindi as the reply language. Examples include மகாபலிபுரத்தின் வரலாறு என்ன?,
+ताजमहल के बारे में बताइए and இயற்கை பாரம்பரிய தளங்கள் எவை?
+The shared retrieval path resolves supported aliases to catalogue names.
+History summaries cover Mahabalipuram, the Great Living Chola Temples, Hampi,
+the Taj Mahal, Ellora Caves and Angkor. Country lookups use the same six records.
+Category examples cover Natural, Cultural and Mixed across the index and preserve
+official English names. Retrieval only returns the indexed English passages.
+
+These brief translations are authored templates. History requires an exact
+description excerpt, matching property ID and title. Validation scores refer to
+the English evidence, not translation quality. Catalogue replies report
+llm_called=false. Other questions retain normal generation and grounding.
+Run python -m unittest tools.verify_multilingual tools.verify_voice with local
+Ollama embeddings and FAISS available.

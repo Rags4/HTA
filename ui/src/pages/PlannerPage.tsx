@@ -6,9 +6,10 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { EmptyState, Notice, SectionHeading } from "@/components/ui/States";
 import { useAppState } from "@/context/AppStateContext";
-import { getSite, haversineKm, matchesClass, tamilNaduSites } from "@/services/heritageService";
+import { getSite, haversineKm, matchesClass, allSites, byLocation, searchSites, tamilNaduSites } from "@/services/heritageService";
 import type { GeoPoint, HeritageSite, SavedItinerary } from "@/types/heritage";
 
+const ALL_RECORDS = "All destinations";
 const ALL_TAMIL_NADU = "All Tamil Nadu";
 const DAY_OPTIONS = [1, 2, 3, 4, 5];
 const TRAVEL_PARTY_OPTIONS = ["Solo", "Couple", "Family with children", "Friends", "Group"] as const;
@@ -79,7 +80,7 @@ function formatKm(value: number): string {
  * ------------------------------------------------------------------ */
 
 function placeOf(site: HeritageSite): string {
-  return site.location.district || site.location.state || "Location not recorded";
+  return site.location.district || site.location.state || site.location.country || "Location not recorded";
 }
 
 function districtList(): string[] {
@@ -98,6 +99,10 @@ for (const site of tamilNaduSites) {
   if (!district) continue;
   districtSiteCounts.set(district, (districtSiteCounts.get(district) ?? 0) + 1);
 }
+
+const countries = [...byLocation.keys()]
+  .filter((name) => name !== "Tamil Nadu" && !districtSiteCounts.has(name))
+  .sort((a, b) => a.localeCompare(b));
 
 interface PreferenceOption {
   id: string;
@@ -183,14 +188,14 @@ function centroidOf(sites: HeritageSite[]): GeoPoint | null {
  * the centre of the matched coordinates. Records without coordinates are kept
  * after the measurable ones rather than being silently dropped.
  */
-function orderByStraightLine(sites: HeritageSite[], anchor: GeoPoint | null): HeritageSite[] {
+function orderByStraightLine(sites: HeritageSite[], anchor: GeoPoint | null, limit: number): HeritageSite[] {
   if (!anchor) return sites;
 
   const remaining = [...sites];
   const ordered: HeritageSite[] = [];
   let current = anchor;
 
-  while (remaining.length > 0) {
+  while (remaining.length > 0 && ordered.length < limit) {
     let bestIndex = 0;
     let bestDistance = Number.POSITIVE_INFINITY;
 
@@ -278,7 +283,9 @@ export default function PlannerPage() {
   const { t, itineraries, saveItinerary, removeItinerary, persistenceAvailable } = useAppState();
 
   const [step, setStep] = useState(1);
-  const [destination, setDestination] = useState(ALL_TAMIL_NADU);
+  const [destination, setDestination] = useState(ALL_RECORDS);
+  const [search, setSearch] = useState("");
+  const matchingSites = useMemo(() => search.trim() ? searchSites(allSites, search) : [], [search]);
   const [startDate, setStartDate] = useState(todayIso);
   const [days, setDays] = useState(3);
   const [preferences, setPreferences] = useState<string[]>([]);
@@ -287,9 +294,10 @@ export default function PlannerPage() {
   const [openItineraryId, setOpenItineraryId] = useState<string | null>(null);
 
   const plan = useMemo<Plan>(() => {
-    const inDestination = tamilNaduSites.filter(
-      (site) => destination === ALL_TAMIL_NADU || site.location.district === destination,
-    );
+    const selected = getSite(destination);
+    const inDestination = destination === ALL_RECORDS ? allSites
+      : destination === ALL_TAMIL_NADU ? tamilNaduSites
+      : selected ? [selected] : byLocation.get(destination) ?? [];
 
     const activeFilters = PREFERENCES.filter(
       (preference) => preferences.includes(preference.id) && preference.matches !== undefined,
@@ -303,7 +311,7 @@ export default function PlannerPage() {
           );
 
     const perDay = preferences.includes("slow") ? 2 : 3;
-    const ordered = orderByStraightLine(matched, centroidOf(matched));
+    const ordered = orderByStraightLine(matched, centroidOf(matched), days * perDay);
     const dailySites = splitAcrossDays(ordered.slice(0, days * perDay), days);
 
     let totalKm = 0;
@@ -350,7 +358,8 @@ export default function PlannerPage() {
     (preference) => preference.label,
   );
 
-  const fingerprint = `${destination}|${startDate}|${days}|${travelParty}|${preferences.join(",")}|${plan.days
+  const destinationLabel = getSite(destination)?.name ?? destination;
+  const fingerprint = `${destinationLabel}|${startDate}|${days}|${travelParty}|${preferences.join(",")}|${plan.days
     .flatMap((day) => day.sites.map((site) => site.id))
     .join(",")}`;
   const justSaved = savedFingerprint === fingerprint;
@@ -373,7 +382,8 @@ export default function PlannerPage() {
   };
 
   const resetFilters = () => {
-    setDestination(ALL_TAMIL_NADU);
+    setDestination(ALL_RECORDS);
+    setSearch("");
     setPreferences([]);
     setSavedFingerprint(null);
     changeStep(3);
@@ -381,7 +391,8 @@ export default function PlannerPage() {
 
   const startNewPlan = () => {
     setStep(1);
-    setDestination(ALL_TAMIL_NADU);
+    setDestination(ALL_RECORDS);
+    setSearch("");
     setStartDate(todayIso());
     setDays(3);
     setPreferences([]);
@@ -396,7 +407,7 @@ export default function PlannerPage() {
 
     const itinerary: SavedItinerary = {
       id: `it-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      destination,
+      destination: destinationLabel,
       startDate,
       days,
       preferences: preferenceLabels,
@@ -419,10 +430,10 @@ export default function PlannerPage() {
             <Badge tone="neutral">Local prototype data</Badge>
           </div>
           <h1 className="mt-3 max-w-3xl text-balance font-display text-3xl font-semibold text-maroon sm:text-4xl lg:text-[2.75rem]">
-            Plan a heritage journey across Tamil Nadu
+            Plan a heritage journey
           </h1>
           <p className="lede mt-4 max-w-2xl">
-            Pick a district, choose your days and preferences, and assemble a draft route from the records already in
+            Pick a destination, choose your days and preferences, and assemble a draft route from the records already in
             the HTA catalogue. No account, booking or live travel service is involved.
           </p>
           <div className="mt-6 max-w-3xl">
@@ -490,13 +501,42 @@ export default function PlannerPage() {
               {step === 1 && (
                 <>
                   <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                    Destinations come from the districts recorded on the Tamil Nadu entries in the local catalogue.
-                    Choose one district or keep the whole state.
+                    Browse all {allSites.length} records, choose a country or district, or search for a specific
+                    heritage entry. Narrow your selection for a practical route.
                   </p>
+                  <label className="mt-5 block text-sm font-semibold">
+                    Country or territory
+                    <select className="mt-2 block w-full rounded-xl border border-line bg-ivory p-3"
+                      value={byLocation.has(destination) && !districtSiteCounts.has(destination) ? destination : ""}
+                      onChange={(event) => { setDestination(event.target.value || ALL_RECORDS); setSearch(""); }}>
+                      <option value="">Choose a country or territory</option>
+                      {countries.map((name) => (
+                        <option key={name} value={name}>{name} ({byLocation.get(name)?.length})</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="mt-4 block text-sm font-semibold">
+                    Find a heritage record
+                    <input type="search" className="mt-2 block w-full rounded-xl border border-line bg-ivory p-3"
+                      placeholder="Search by name or place" value={search} onChange={(event) => setSearch(event.target.value)} />
+                  </label>
+                  {search.trim() && (
+                    <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-line">
+                      {!matchingSites.length && <p className="p-3">No matching records.</p>}
+                      {matchingSites.map((site) => (
+                        <button type="button" key={site.id} aria-pressed={destination === site.id}
+                          className="block w-full p-3 text-left text-sm hover:bg-sandstone aria-pressed:bg-sandstone"
+                          onClick={() => setDestination(site.id)}>
+                          {site.name} · {site.location.country}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <fieldset className="mt-6">
                     <legend className="sr-only">Choose a destination</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[
+                        { value: ALL_RECORDS, count: allSites.length },
                         { value: ALL_TAMIL_NADU, count: tamilNaduSites.length },
                         ...districtsInCatalogue.map((district) => ({
                           value: district,
@@ -516,7 +556,7 @@ export default function PlannerPage() {
                             name="planner-destination"
                             value={option.value}
                             checked={destination === option.value}
-                            onChange={() => setDestination(option.value)}
+                            onChange={() => { setDestination(option.value); setSearch(""); }}
                             className="mt-1 h-4 w-4 shrink-0 accent-terracotta"
                           />
                           <span className="min-w-0">
@@ -675,7 +715,7 @@ export default function PlannerPage() {
                     <EmptyState
                       icon="sliders"
                       title="No sites match this plan yet"
-                      description={`None of the ${plan.destinationCount} catalogue records for ${destination} matches the selected preferences. Try another district, fewer preferences, or reset the filters.`}
+                      description={`None of the ${plan.destinationCount} catalogue records for ${destinationLabel} matches the selected preferences. Try another destination, fewer preferences, or reset the filters.`}
                       action={
                         <Button variant="secondary" size="sm" onClick={resetFilters} iconLeft="route">
                           Reset destination and preferences
@@ -690,7 +730,7 @@ export default function PlannerPage() {
                         {days} {days === 1 ? "day" : "days"}
                       </Badge>
                       <Badge tone="gold" icon="pin">
-                        {destination}
+                        {destinationLabel}
                       </Badge>
                       <Badge tone="neutral" icon="landmark">
                         {plan.scheduledCount} of {plan.matchedCount} matches scheduled
@@ -884,7 +924,7 @@ export default function PlannerPage() {
               <dl className="mt-4 space-y-3 text-[0.8125rem]">
                 <div className="flex items-start justify-between gap-3">
                   <dt className="text-ink-soft">Destination</dt>
-                  <dd className="text-right font-medium text-ink">{destination}</dd>
+                  <dd className="text-right font-medium text-ink">{destinationLabel}</dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <dt className="text-ink-soft">Start date</dt>

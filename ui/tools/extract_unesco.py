@@ -62,10 +62,9 @@ def point(raw: str):
 
 def world_heritage() -> list[dict]:
     whc = load(WHC)
-    india = whc[whc["States Parties"].str.contains("India", na=False)]
-    print(f"WHC001 rows={len(whc)}  India={len(india)}")
+    print(f"WHC001 rows={len(whc)}")
     out = []
-    for _, row in india.iterrows():
+    for _, row in whc.iterrows():
         out.append(
             {
                 "id": f"whc-{clean(row['ID'])}",
@@ -74,7 +73,6 @@ def world_heritage() -> list[dict]:
                 "uuid": clean(row["UUID"]),
                 "name": clean(row["Name (English)"]),
                 "summary": clean(row["Short description (English)"]),
-                "description": clean(row["Description (English)"]),
                 "yearInscribed": clean(row["Year of inscription"]),
                 "inscriptionAndExtensionYears": clean(row["Inscription and extension years"]),
                 "inDanger": clean(row["In danger"]).lower() in ("true", "yes", "1"),
@@ -82,14 +80,13 @@ def world_heritage() -> list[dict]:
                 "criteria": clean(row["Criteria"]),
                 "category": clean(row["Category"]),
                 "statesParties": clean(row["States Parties"]),
+                "countries": clean(row["States Parties (ISO codes)"]),
                 "region": clean(row["Region"]),
                 "image": clean(row["Main image"]),
-                "images": [u.strip() for u in clean(row["Images"]).split(",") if u.strip()],
                 "imageAuthor": clean(row["Main image author"]),
                 "imageCopyright": clean(row["Main image copyright"]),
                 "imageCaption": clean(row["Main image caption (English)"]),
                 "point": point(row["geo_point_2d"]),
-                "components": clean(row["Components"]),
                 "componentCount": clean(row["Number of components"]),
                 "sourceUrl": "https://data.unesco.org/explore/assets/whc001/view/",
             }
@@ -111,19 +108,9 @@ def has_india(value: str) -> bool:
 
 def intangible() -> list[dict]:
     ich = load(ICH)
-    col = "Countries"
-    print(f"\nICH001 rows={len(ich)}")
-
-    india = ich[ich[col].map(has_india)]
-    print(f"ICH India rows={len(india)}")
-
-    tn = ich[ich["Description EN"].str.contains("Tamil Nadu", case=False, na=False)]
-    print(f"ICH rows mentioning Tamil Nadu={len(tn)}")
-    for _, r in tn.iterrows():
-        print(f"   TN-MENTION {clean(r['ICH Public REF'])} | {clean(r['Title EN'])[:70]} | {clean(r['Countries'])}")
-
+    print(f"ICH001 rows={len(ich)}")
     out = []
-    for _, row in india.iterrows():
+    for _, row in ich.iterrows():
         out.append(
             {
                 "id": f"ich-{clean(row['ICH Public REF'])}",
@@ -139,11 +126,9 @@ def intangible() -> list[dict]:
                 "image": clean(row.get("Main image", "")),
                 "imageAuthor": clean(row.get("Main Image Author", "")),
                 "imageCopyright": clean(row.get("Main Image Copyright", "")),
-                "sourceUrl": "https://ich.unesco.org/en/lists",
+                "sourceUrl": clean(row["URL EN"]) or "https://ich.unesco.org/en/lists",
             }
         )
-    for r in sorted(out, key=lambda x: x["name"]):
-        print(f"   {r['sourceRecordId']:>5} | {r['name'][:64]:<64} | {r['yearInscribed']} | {r['typeOfElement']}")
     return out
 
 
@@ -176,6 +161,11 @@ def good_practices() -> list[dict]:
 def main() -> None:
     whc = world_heritage()
     ich = intangible()
+    records = whc + ich
+    if len({r["id"] for r in records}) != len(records) or any(
+        not r["sourceRecordId"] or not r["name"] for r in records
+    ):
+        raise ValueError("Catalogue requires unique IDs and nonempty names")
     eg = good_practices()
 
     if INSPECT:

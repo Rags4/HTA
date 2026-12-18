@@ -126,6 +126,7 @@ class Settings:
     are unchanged; only the ordering moves.
     """
     lexical_name_boost: bool = True
+    neural_rerank: bool = False
 
     # --- Stage 4.3: weather (Open-Meteo) ----------------------------------
     weather_enabled: bool = True
@@ -255,6 +256,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         max_chunks_per_property=_as_int(
             source.get(MAX_PER_PROPERTY_ENV), 2, MAX_PER_PROPERTY_ENV
         ),
+        neural_rerank=_as_bool(source.get("HTA_NEURAL_RERANK"), False),
         lexical_name_boost=_as_bool(source.get(LEXICAL_BOOST_ENV), True),
         weather_enabled=_as_bool(source.get(WEATHER_ENABLED_ENV), True),
         weather_ttl_seconds=_as_int(source.get(WEATHER_TTL_ENV), 900, WEATHER_TTL_ENV),

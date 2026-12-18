@@ -23,6 +23,7 @@ from ..config import Settings, load_settings
 from ..errors import InvalidQuestionError, QuestionTooLongError
 from .answerer import Answerer
 from .embedder import OllamaEmbedder
+from .localized import localized_reply, resolve
 from .grounding import WITHHELD_ANSWER_TEXT, validate_grounding
 from .index_store import IndexStore
 from .modes import DetailLevel, ResponseMode
@@ -114,6 +115,7 @@ class RagService:
             resolved.default_top_k,
             resolved.max_chunks_per_property,
             resolved.lexical_name_boost,
+            neural_rerank=resolved.neural_rerank,
         )
         return cls(resolved, index_store, embedder_impl, retriever, answerer_impl)
 
@@ -134,6 +136,7 @@ class RagService:
         """Static description of what is loaded (no network calls)."""
         return {
             **self._store.describe(),
+            "reranker": self._retriever.reranker_status,
             "embed_model": self._settings.embed_model,
             "chat_model": self._settings.chat_model,
             "ollama_host": self._settings.ollama_host,
@@ -218,7 +221,8 @@ class RagService:
         text = self._validate_question(question)
 
         started = time.perf_counter()
-        results = self._retriever.retrieve(text, top_k=top_k)
+        key, intent = resolve(text, language)
+        results = self._retriever.retrieve(key, top_k=top_k)
         retrieval_ms = int((time.perf_counter() - started) * 1000)
 
         sources = tuple(
@@ -251,13 +255,16 @@ class RagService:
 
         # ---- Mode 1: AI-generated answer --------------------------------
         clarification = _clarification(text, language, results)
-        if clarification:
+        fact = localized_reply(key, intent, language, results)
+        if fact:
+            composed = Answer(answer=fact[0], language=language, model="catalogue")
+        elif clarification:
             composed = Answer(answer=clarification, language=language, model="clarification")
         else:
             self._answerer.ensure_model()
             composed = self._answerer.compose(text, results, language, parsed_detail.value)
         report = validate_grounding(
-            composed.answer,
+            fact[1] if fact else composed.answer,
             results,
             text,
             min_coverage=self._settings.grounding_min_coverage,
@@ -280,7 +287,7 @@ class RagService:
             "generation": generation_ms,
             "total": retrieval_ms + generation_ms,
         }
-        meta["llm_called"] = bool(results) and not clarification
+        meta["llm_called"] = bool(results) and not (clarification or fact)
         meta["model"] = composed.model or self._settings.chat_model
 
         return QueryResponse(
@@ -345,13 +352,16 @@ class RagService:
         top_k = top_k if top_k is not None else self._settings.default_top_k
 
         started = time.perf_counter()
-        results = self._retriever.retrieve(text, top_k=top_k)
+        key, intent = resolve(text, language)
+        results = self._retriever.retrieve(key, top_k=top_k)
         retrieval_ms = int((time.perf_counter() - started) * 1000)
 
         sources = tuple(
             SourceItem.from_chunk(rank, chunk) for rank, chunk in enumerate(results, start=1)
         )
         clarification = _clarification(text, language, results) if parsed_mode is ResponseMode.AI else None
+        fact = localized_reply(key, intent, language, results) if parsed_mode is ResponseMode.AI else None
+        direct = fact[0] if fact else clarification
         yield {
             "event": "meta",
             "data": {
@@ -360,7 +370,7 @@ class RagService:
                 "language": language,
                 "detail": parsed_detail.value,
                 "top_k": top_k,
-                "llm_called": parsed_mode is ResponseMode.AI and not clarification,
+                "llm_called": parsed_mode is ResponseMode.AI and not direct,
                 "index": {
                     "vectors": self._store.size,
                     "dimension": self._store.dimension,
@@ -391,13 +401,13 @@ class RagService:
             }
             return
 
-        if not clarification:
+        if not direct:
             self._answerer.ensure_model()
         generation_started = time.perf_counter()
         parts: list[str] = []
         emit_deltas = not self._settings.grounding_strict
 
-        stream = (clarification,) if clarification else self._answerer.compose_stream(
+        stream = (direct,) if direct else self._answerer.compose_stream(
             text, results, language, parsed_detail.value
         )
         for delta in stream:
@@ -408,7 +418,7 @@ class RagService:
         answer_text = "".join(parts).strip()
         generation_ms = int((time.perf_counter() - generation_started) * 1000)
         report = validate_grounding(
-            answer_text,
+            fact[1] if fact else answer_text,
             results,
             text,
             min_coverage=self._settings.grounding_min_coverage,
@@ -436,10 +446,10 @@ class RagService:
                     "generation": generation_ms,
                     "total": retrieval_ms + generation_ms,
                 },
-                "llm_called": not clarification,
+                "llm_called": not direct,
                 "grounded": report.is_grounded,
                 "withheld": withheld,
-                "model": "clarification" if clarification else self._settings.chat_model,
+                "model": "catalogue" if fact else ("clarification" if clarification else self._settings.chat_model),
                 "chars": len(answer_text),
             },
         }

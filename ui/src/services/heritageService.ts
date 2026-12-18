@@ -14,7 +14,7 @@ interface WhcRecord {
   uuid: string;
   name: string;
   summary: string;
-  description: string;
+  countries: string;
   yearInscribed: string;
   inscriptionAndExtensionYears: string;
   inDanger: boolean;
@@ -24,12 +24,10 @@ interface WhcRecord {
   statesParties: string;
   region: string;
   image: string;
-  images: string[];
   imageAuthor: string;
   imageCopyright: string;
   imageCaption: string;
   point: [number, number] | null;
-  components: string;
   componentCount: string;
   sourceUrl: string;
 }
@@ -78,6 +76,7 @@ const TAMIL_NADU_WHC: Record<string, { state: string; note?: string }> = {
   "250": { state: "Tamil Nadu" }, // Great Living Chola Temples
   "249": { state: "Tamil Nadu" }, // Group of Monuments at Mahabalipuram
   "944": { state: "Tamil Nadu", note: "Nilgiri component is in Tamil Nadu" }, // Mountain Railways of India
+  "1739": { state: "Tamil Nadu", note: "Gingee Fort is the Tamil Nadu component" },
   "1342": { state: "Tamil Nadu", note: "Tamil Nadu is one of four states" }, // Western Ghats
 };
 
@@ -108,21 +107,12 @@ function classFor(category: string): HeritageClass {
   return "tangible"; // Cultural and Mixed surface as tangible, Mixed also carries natural
 }
 
-/**
- * The snapshot stores State Parties as a list-shaped string, e.g. "['India']".
- * Parse it rather than assuming any single country.
- */
-function countriesOf(record: WhcRecord): string[] {
-  const raw = (record.statesParties ?? "").trim();
-  if (!raw) return [];
-  if (raw.startsWith("[") && raw.endsWith("]")) {
-    return raw
-      .slice(1, -1)
-      .split(",")
-      .map((part) => part.trim().replace(/^['"]|['"]$/g, ""))
-      .filter(Boolean);
-  }
-  return [raw];
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+function countryNames(record: WhcRecord | IchRecord): string {
+  const names = record.countries.split(",").map((code) => code.trim()).filter(Boolean)
+    .map((code) => regionNames.of(code) ?? code);
+  return names.join(", ") || ("statesParties" in record ? record.statesParties : "");
 }
 
 /**
@@ -167,11 +157,11 @@ function toWorldHeritageSite(record: WhcRecord): HeritageSite {
     subtype: subtypeFor(record.name, record.category),
     location: {
       state: tn?.state ?? "",
-      country: countriesOf(record).join(", "),
+      country: countryNames(record),
       point: record.point ? { lat: record.point[0], lng: record.point[1] } : null,
     },
-    summary: record.summary || record.description.slice(0, 260),
-    history: record.description || undefined,
+    summary: record.summary,
+    history: record.summary || undefined,
     architecture: undefined,
     culturalSignificance: undefined,
     visitorInfo: {
@@ -191,7 +181,7 @@ function toWorldHeritageSite(record: WhcRecord): HeritageSite {
       ...(isMixed ? ["Mixed"] : []),
       ...(record.inDanger ? ["In danger"] : []),
       ...(tn ? ["Tamil Nadu"] : []),
-      record.region || "Asia",
+      record.region,
     ].filter(Boolean),
     verification: "verified",
     sources: [
@@ -208,7 +198,7 @@ function toIntangibleSite(record: IchRecord): HeritageSite {
     name: record.name,
     category: "intangible",
     subtype: record.typeOfElement || "Living heritage",
-    location: { state: "", country: "India", point: null },
+    location: { state: "", country: countryNames(record), point: null },
     summary: record.summary,
     history: record.summary,
     period: record.yearInscribed ? `Inscribed ${record.yearInscribed}` : undefined,
@@ -228,7 +218,6 @@ function toIntangibleSite(record: IchRecord): HeritageSite {
     verification: "verified",
     sources: [
       { label: "UNESCO Intangible Cultural Heritage", url: record.sourceUrl },
-      { label: "ICH element page", url: `https://ich.unesco.org/en/RL/${record.sourceRecordId}` },
     ],
     datasetId: record.sourceRecordId,
   };
@@ -267,8 +256,8 @@ function withResolvedImage(site: HeritageSite): HeritageSite {
  * ------------------------------------------------------------------ */
 
 const tamilNadu = curatedTamilNaduSites.map(withResolvedImage);
-const worldHeritage = snapshot.worldHeritage.map(toWorldHeritageSite);
-const intangible = snapshot.intangibleHeritage.map(toIntangibleSite);
+const worldHeritage = snapshot.worldHeritage.map(toWorldHeritageSite).map(withResolvedImage);
+const intangible = snapshot.intangibleHeritage.map(toIntangibleSite).map(withResolvedImage);
 
 /** Full merged catalogue: curated Tamil Nadu first, then dataset records. */
 export const allSites: HeritageSite[] = [...tamilNadu, ...worldHeritage, ...intangible].sort((a, b) =>
@@ -311,6 +300,22 @@ export function stateOf(site: HeritageSite): string {
   return site.category === "intangible" ? "India — living tradition" : "India — other states";
 }
 
+// A transnational property belongs to each participating country, once per group.
+export const byLocation = new Map<string, HeritageSite[]>();
+for (const site of allSites) {
+  const places = new Set([
+    ...site.location.country.split(", "),
+    site.location.state,
+    site.location.district,
+  ]);
+  for (const place of places) {
+    if (!place) continue;
+    const group = byLocation.get(place) ?? [];
+    group.push(site);
+    byLocation.set(place, group);
+  }
+}
+
 export const districts = (() => {
   const set = new Set<string>();
   for (const site of allSites) {
@@ -325,7 +330,7 @@ export const districts = (() => {
  * Queries
  * ------------------------------------------------------------------ */
 
-const normalise = (value: string) => value.toLowerCase().normalize("NFKD");
+const normalise = (value: string) => value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
 
 export function searchSites(sites: HeritageSite[], query: string): HeritageSite[] {
   const q = normalise(query.trim());
@@ -337,6 +342,7 @@ export function searchSites(sites: HeritageSite[], query: string): HeritageSite[
         site.name,
         site.summary,
         site.subtype,
+        site.location.country,
         site.location.state,
         site.location.district ?? "",
         site.dynasty ?? "",

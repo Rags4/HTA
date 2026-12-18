@@ -59,6 +59,17 @@ class AssistantPolicy(unittest.TestCase):
     def test_invalid_setting(self):
         self.assertTrue(load_settings({"HTA_GROUNDING_STRICT": "typo"}).grounding_strict)
 
+    def test_multilingual_evidence(self):
+        from hta_core.rag.grounding import validate_grounding
+        for claim in ("தாஜ்மஹால் இந்தியாவில் உள்ளது", "ताजमहल भारत में है"):
+            with self.subTest(claim=claim):
+                text = claim + " [Source 1]"
+                report = validate_grounding(text, [self.chunk], "")
+                self.assertFalse(report.is_grounded)
+                self.assertEqual(report.coverage, 0)
+                translated = RetrievedChunk("1", claim, 0.9, {})
+                self.assertTrue(validate_grounding(text, [translated], "").is_grounded)
+
 
 if __name__ == "__main__":
     unittest.main()

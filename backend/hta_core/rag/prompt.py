@@ -6,6 +6,7 @@ import re
 
 from typing import Sequence
 
+from .rerank import descriptions, overview_subject, category_request
 from .types import RetrievedChunk
 
 SYSTEM_TEMPLATE = """You are a Heritage Tourism Assistant.
@@ -60,11 +61,16 @@ def build_context(results: Sequence[RetrievedChunk], question: str = "", *, comp
                 "which", "what", "is", "the", "world", "heritage", "site", "property", "in",
                 "country", "category", "cultural", "natural", "mixed", "or", "of", "located",
             }
+    overview = bool(overview_subject(question) and results and results[0].unesco_id
+                    and len({r.unesco_id for r in results}) == 1)
     for position, item in enumerate(results, start=1):
         site = item.site_name or "Unknown site"
         header = f"[Source {position}] Site: {site} | Country: {item.country or 'unknown'} | Category: {item.category or 'unknown'}"
         passage = item.text
-        if compact and not lookup and len(passage) > 500:
+        fields = descriptions(passage) if overview else []
+        if fields:
+            passage = "\n".join(fields)
+        elif compact and not lookup and len(passage) > 500:
             # Preserve source numbering and favour whole sentences matching the question.
             terms = set(re.findall(r"\w{4,}", question.casefold()))
             sentences = re.split(r"(?<=[.!?])\s+", passage)
@@ -110,4 +116,10 @@ def build_prompt(
     """Full prompt sent to the chat model."""
     context = build_context(results, question, compact=detail == "short")
     prompt = SYSTEM_TEMPLATE.format(context=context, question=question.strip())
+    if overview_subject(question) and results and len({r.unesco_id for r in results}) == 1:
+        prompt += ("\nFor a site overview, lead with the site's history from its description. "
+                   "Include origins, period, builders and significance when documented. "
+                   "Do not confuse inscription with construction. Cite each claim inline.\n")
+    if category_request(question):
+        prompt += "\nGive examples from the matching catalogue entries, not an exhaustive list. Cite each site.\n"
     return prompt + language_directive(language) + detail_directive(detail)

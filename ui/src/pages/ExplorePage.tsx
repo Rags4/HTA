@@ -14,7 +14,7 @@ import {
   allSites,
   matchesClass,
   searchSites,
-  stateOf,
+  byLocation,
   sitesInClass,
   tamilNaduSites,
 } from "@/services/heritageService";
@@ -45,7 +45,9 @@ export default function ExplorePage() {
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [location, setLocation] = useState(params.get("place") ?? "all");
   const [sort, setSort] = useState<SortKey>("recommended");
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [verifiedOnly, setVerifiedOnly] = useState(params.get("verified") === "1");
+  const [page, setPage] = useState(1);
+  const pageSize = 24;
   const [busy, setBusy] = useState(true);
 
   // Keep the URL shareable without turning typing into history spam.
@@ -54,25 +56,20 @@ export default function ExplorePage() {
     if (query) next.set("q", query);
     if (category !== "all") next.set("category", category);
     if (location !== "all") next.set("place", location);
+    if (verifiedOnly) next.set("verified", "1");
     setParams(next, { replace: true });
-  }, [query, category, location, setParams]);
+  }, [query, category, location, verifiedOnly, setParams]);
 
   // Brief, honest loading state — the catalogue is local, so this is a paint
   // settle rather than a network wait.
   useEffect(() => {
+    setPage(1);
     setBusy(true);
     const timer = window.setTimeout(() => setBusy(false), 180);
     return () => window.clearTimeout(timer);
   }, [category, query, location, sort, verifiedOnly]);
 
-  const locations = useMemo(() => {
-    const values = new Map<string, string>();
-    for (const site of allSites) {
-      const key = site.location.district ?? stateOf(site);
-      if (!values.has(key)) values.set(key, key);
-    }
-    return [...values.values()].sort((a, b) => a.localeCompare(b));
-  }, []);
+  const locations = useMemo(() => [...byLocation.keys()].sort((a, b) => a.localeCompare(b)), []);
 
   const counts = useMemo(
     () => ({
@@ -85,12 +82,8 @@ export default function ExplorePage() {
   );
 
   const results = useMemo<HeritageSite[]>(() => {
-    let list = allSites;
-
+    let list = location === "all" ? allSites : byLocation.get(location) ?? [];
     if (category !== "all") list = list.filter((site) => matchesClass(site, category));
-    if (location !== "all") {
-      list = list.filter((site) => site.location.district === location || stateOf(site) === location);
-    }
     if (verifiedOnly) list = list.filter((site) => site.verification === "verified");
     if (query.trim()) list = searchSites(list, query);
 
@@ -115,6 +108,13 @@ export default function ExplorePage() {
     }
     return sorted;
   }, [category, location, verifiedOnly, query, sort]);
+
+  const visible = results.slice((page - 1) * pageSize, page * pageSize);
+  const pages = Math.ceil(results.length / pageSize);
+  const changePage = (next: number) => {
+    setPage(next);
+    document.getElementById("catalogue-results")?.scrollIntoView({ block: "start" });
+  };
 
   const activeFilters = [
     category !== "all" ? { key: "category", label: category } : null,
@@ -212,7 +212,7 @@ export default function ExplorePage() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[0.8125rem] text-ink-soft" aria-live="polite">
-          <strong className="font-semibold text-ink">{results.length}</strong> {t("common.results")}
+          <strong id="catalogue-results" className="scroll-mt-28 font-semibold text-ink">{results.length}</strong> {t("common.results")}
           {query && <span> for “{query}”</span>}
         </p>
         {activeFilters.length > 0 && (
@@ -247,9 +247,21 @@ export default function ExplorePage() {
             }
           />
         ) : compact ? (
-          <MobileHeritageList sites={results} />
+          <MobileHeritageList sites={visible} />
         ) : (
-          <HeritageGrid sites={results} />
+          <HeritageGrid sites={visible} />
+        )}
+        {!busy && pages > 1 && (
+          <nav aria-label="Catalogue pages" className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Button variant="secondary" disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</Button>
+            <select aria-label="Catalogue page" className="rounded-xl border border-line bg-ivory p-2"
+              value={page} onChange={(event) => changePage(Number(event.target.value))}>
+              {Array.from({ length: pages }, (_, index) => (
+                <option key={index} value={index + 1}>Page {index + 1} of {pages}</option>
+              ))}
+            </select>
+            <Button variant="secondary" disabled={page === pages} onClick={() => changePage(page + 1)}>Next</Button>
+          </nav>
         )}
       </div>
 
@@ -257,7 +269,7 @@ export default function ExplorePage() {
         <Notice tone="info" icon="info" title="How these results are labelled">
           Records marked <strong>Verified data</strong> come from the project's UNESCO WHC001 and ICH001 datasets.
           Records marked <strong>Curated</strong> are hand-authored Tamil Nadu entries awaiting review against the HTA
-          RAG corpus. Nothing here is machine-generated history.
+          RAG corpus. Mixed properties appear in both Tangible and Natural filters and count once in the total.
         </Notice>
       </div>
 

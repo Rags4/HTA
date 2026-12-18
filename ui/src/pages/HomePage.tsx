@@ -63,7 +63,7 @@ export default function HomePage() {
                 {t("home.heroTitle")}
               </h1>
               <p className="mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft">
-                {t("home.heroSubtitle")} Explore verified UNESCO records and curated Tamil Nadu entries, understand
+                {t("home.heroSubtitle")} Explore UNESCO records from around the world and curated Tamil Nadu entries, understand
                 what makes each place significant, and shape a visit around what you care about.
               </p>
 
@@ -169,7 +169,7 @@ export default function HomePage() {
                       railway and the Western Ghats.
                     </p>
                     <Link
-                      to="/explore?category=tangible"
+                      to="/explore?place=Tamil+Nadu&verified=1"
                       className="mt-3 inline-flex items-center gap-1 text-[0.75rem] font-semibold text-gold hover:underline underline-offset-4"
                     >
                       Browse the list <Icon name="arrowRight" size={13} />

@@ -50,6 +50,9 @@ ui/.vite/
 /backend/reports/
 /main.py
 
+!/backend/hta_core/rag/localized.py
+!/backend/tools/verify_voice.py
+
 # --- Agent / tooling artifacts ----------------------------------------
 *.tmpdir/
 .write-probe.txt

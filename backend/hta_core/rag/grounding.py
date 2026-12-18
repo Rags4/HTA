@@ -49,6 +49,7 @@ and replaced by `WITHHELD_ANSWER_TEXT`, `answer.withheld` is true and
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Iterable, Sequence
 
@@ -63,7 +64,13 @@ WITHHELD_ANSWER_TEXT = (
 _CITATION = re.compile(r"\[Source\s+(\d+)\]")
 _NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
 _ENTITY = re.compile(r"\b[A-ZÀ-ÖØ-Þ][^\W\d_]+(?:\s+[A-ZÀ-ÖØ-Þ][^\W\d_]+)*\b")
-_WORD = re.compile(r"[^\W_]+")
+def _words(text: str) -> list[str]:
+    """Keep combining marks with their base letters in Indic and other scripts."""
+    chars = (c if c.isalnum() or unicodedata.category(c).startswith("M") else " "
+             for c in unicodedata.normalize("NFC", text.lower()))
+    return "".join(chars).split()
+
+
 _CATALOGUE_LABEL = re.compile(r"\bworld heritage(?: (?:property|site))?\b", re.I)
 
 _STOPWORDS = frozenset(
@@ -135,7 +142,7 @@ class GroundingReport:
 def _content_tokens(text: str) -> list[str]:
     return [
         word
-        for word in _WORD.findall(text.lower())
+        for word in _words(text)
         if len(word) >= 3 and word not in _STOPWORDS
     ]
 
@@ -245,11 +252,11 @@ def validate_grounding(
 
     tokens = _content_tokens(claims)
     if tokens:
-        context_tokens = set(_WORD.findall(context))
+        context_tokens = set(_words(context))
         covered = sum(1 for token in tokens if token in context_tokens)
         coverage = covered / len(tokens)
     else:
-        coverage = 1.0
+        coverage = 0.0
 
     flags: list[str] = []
     if not body.strip(" \t\r\n.,;:!?"):

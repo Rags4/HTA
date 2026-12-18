@@ -93,7 +93,7 @@ export default function SiteDetailPage() {
           <p className="mt-2 flex items-center gap-2 text-[0.875rem] text-ivory/85">
             <Icon name="pin" size={15} className="text-gold" />
             {place}
-            {site.location.country && site.location.country !== "India" && <span>· {site.location.country}</span>}
+            {site.location.state && site.location.country && site.location.country !== "India" && <span>· {site.location.country}</span>}
           </p>
         </div>
       </div>

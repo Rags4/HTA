@@ -198,6 +198,95 @@ await send("Runtime.enable");
 await sleep(1500);
 
 console.log(`target: ${target.url}`);
+if (process.argv.includes("--voice")) {
+  if (new URL(target.url).origin !== "http://127.0.0.1:5183") throw Error("Expected local HTA");
+  console.log("Native voice languages", await evaluate("window.speechSynthesis?.getVoices().map(v=>v.lang)"));
+  // Test only in a disposable browser profile. No microphone or audio output.
+  function fixtures() {
+    const put = (name, value) => Object.defineProperty(window, name, { configurable: true, value });
+    const v = window.voiceTest = { calls: [], spoken: [], cancels: 0, voices: ["en-IN","ta-IN","hi-IN"] };
+    put("SpeechRecognition", class {
+      start() { v.mic = this; }
+      abort() { this.aborted = true; this.onend(); }
+      stop() { this.onend(); }
+    });
+    put("SpeechSynthesisUtterance", class { constructor(text) { this.text = text; } });
+    put("speechSynthesis", {
+      getVoices: () => v.voices.map(lang => ({lang})),
+      cancel: () => { v.cancels++; },
+      speak: item => v.spoken.push(item),
+    });
+    v.click = label => [...document.querySelectorAll("button")].find(b => b.textContent.trim() === label).click();
+    v.lang = code => {
+      const el = document.querySelector("#assistant-language");
+      el.value = code;
+      el.dispatchEvent(new Event("change", {bubbles:true}));
+    };
+    const original = window.fetch;
+    window.fetch = (url, opts) => {
+      if (!String(url).endsWith("/assistant/stream")) return original(url, opts);
+      v.calls.push(JSON.parse(opts.body));
+      const events = [["delta", {text:v.answer}], ["grounding", {grounded:!v.block, withheld:!!v.block}],
+        ["done", {grounded:!v.block, withheld:!!v.block}]];
+      return Promise.resolve(new Response(events.map(([name, data]) =>
+        "event: " + name + "\ndata: " + JSON.stringify(data) + "\n\n").join(""),
+        {headers:{"Content-Type":"text/event-stream"}}));
+    };
+  }
+  const injection = await send("Page.addScriptToEvaluateOnNewDocument", {source:"("+fixtures.toString()+")()"});
+  await send("Page.reload");
+  await sleep(2000);
+  await setMode("Generated answer");
+  const run = async expression => { await evaluate(expression); await sleep(300); };
+  await run(`document.querySelector('[aria-labelledby="voice-replies-label"][aria-checked="false"]')?.click()`);
+  for (const [code, question, answer] of [
+    ["en","Where is the Taj Mahal?","India"], ["ta","தாஜ்மஹால் எங்கே உள்ளது?","இந்தியா"],
+    ["hi","ताजमहल कहाँ है?","भारत"],
+  ]) {
+    await run("voiceTest.lang("+JSON.stringify(code)+")");
+    const count = await evaluate("voiceTest.calls.length");
+    await run("voiceTest.click('Speak')");
+    check(code+" recognition locale", await evaluate("voiceTest.mic.lang") === code+"-IN");
+    await run("voiceTest.mic.onresult({results:[[{transcript:"+JSON.stringify(question)+"}]]});voiceTest.mic.onend()");
+    check(code+" editable transcript before sending", await evaluate("document.querySelector('#assistant-question').value") === question &&
+      await evaluate("voiceTest.calls.length") === count);
+    await run("voiceTest.answer="+JSON.stringify(answer+" [Source 1]")+";voiceTest.click('Send')");
+    const call = await evaluate("voiceTest.calls.at(-1)");
+    check(code+" API language", call?.language === code && call.question === question);
+    const speech = await evaluate("voiceTest.spoken.at(-1)");
+    check(code+" playback language and citation removal", speech?.lang === code+"-IN" && speech.text === answer);
+  }
+  await run("voiceTest.click('Speak')");
+  await run("voiceTest.lang('ta')");
+  await run("voiceTest.mic.onresult({results:[[{transcript:'stale'}]]})");
+  check("language switch aborts old microphone", await evaluate("voiceTest.mic.aborted && !document.querySelector('#assistant-question').value"));
+  await run("voiceTest.click('Speak')");
+  await run("voiceTest.mic.onerror({error:'not-allowed'})");
+  check("permission denied permits typing", /please type instead/i.test((await state()).pageText));
+  await run("voiceTest.block=true;voiceTest.answer='Withheld'");
+  await ask("தாஜ்மஹால் எங்கே?");
+  await sleep(600);
+  check("localized withholding notice", /சரிபார்க்க/.test(await evaluate("voiceTest.spoken.at(-1).text")));
+  await run("voiceTest.voices=['en-US']");
+  await ask("தாஜ்மஹால் பற்றி");
+  await sleep(600);
+  check("missing language voice uses text fallback", /No matching browser voice/i.test((await state()).pageText));
+  const prior = await evaluate("voiceTest.cancels");
+  await run(`document.querySelector('[aria-labelledby="voice-replies-label"]').click()`);
+  check("turning off playback cancels speech", await evaluate("voiceTest.cancels") > prior);
+  await send("Page.removeScriptToEvaluateOnNewDocument", {identifier:injection.result.identifier});
+  await send("Page.addScriptToEvaluateOnNewDocument", {source:
+    "for(const key of ['SpeechRecognition','webkitSpeechRecognition','speechSynthesis']) Object.defineProperty(window,key,{value:undefined})"});
+  await send("Page.reload");
+  await sleep(2000);
+  await setMode("Passages only");
+  await run(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Speak').click()`);
+  check("unsupported browser permits typing", /type your question/i.test((await state()).pageText));
+  check("unsupported playback disabled", await evaluate(`document.querySelector('[aria-labelledby="voice-replies-label"]').disabled`));
+  console.log("Voice simulations passed", checks.filter(c=>c.passed).length, "/", checks.length);
+  ws.close();
+  process.exit(checks.some(c=>!c.passed) ? 1 : 0);
+}
 const initial = await state();
 console.log(`log before any question: ${initial.logText.length} chars`);
 

@@ -14,8 +14,10 @@ from __future__ import annotations
 import re
 
 from ..errors import InvalidQuestionError, RagUnavailable
+from .cross_encoder import CrossEncoder
 from .embedder import OllamaEmbedder
 from .index_store import IndexStore
+from .rerank import category_request, overview_subject, site_passages
 from .types import RetrievedChunk
 
 # Words that appear in many heritage-site names and would match almost any
@@ -37,7 +39,7 @@ _GENERIC_NAME_TOKENS = frozenset(
 class Retriever:
     """Question -> top-k grounded passages."""
 
-    __slots__ = ("_store", "_embedder", "_default_top_k", "_max_per_property", "_lexical_boost")
+    __slots__ = ("_store", "_embedder", "_default_top_k", "_max_per_property", "_lexical_boost", "_encoder")
 
     def __init__(
         self,
@@ -46,11 +48,13 @@ class Retriever:
         default_top_k: int = 5,
         max_per_property: int = 2,
         lexical_boost: bool = True,
+        neural_rerank: bool = False,
     ) -> None:
         if default_top_k < 1:
             raise ValueError("default_top_k must be at least 1")
         if max_per_property < 1:
             raise ValueError("max_per_property must be at least 1")
+        self._encoder = CrossEncoder() if neural_rerank else None
         self._store = store
         self._embedder = embedder
         self._default_top_k = default_top_k
@@ -60,6 +64,10 @@ class Retriever:
     @property
     def store(self) -> IndexStore:
         return self._store
+
+    @property
+    def reranker_status(self) -> str:
+        return self._encoder.status if self._encoder else "off"
 
     @staticmethod
     def _name_match_rank(lowered_question: str, chunk: RetrievedChunk) -> int:
@@ -84,14 +92,7 @@ class Retriever:
         top_k: int | None = None,
         max_per_property: int | None = None,
     ) -> list[RetrievedChunk]:
-        """Return the best-matching chunks, ordered by descending score.
-
-        Results are diversified: at most `max_per_property` chunks come from the
-        same UNESCO property, so five passages no longer mean one site repeated
-        five times. When the corpus cannot fill `top_k` with distinct
-        properties, the best remaining chunks backfill the list, so recall is
-        never reduced below the requested count.
-        """
+        """Rank passages by intent, preserving raw cosine scores for display."""
         text = (question or "").strip()
         if not text:
             raise InvalidQuestionError("Question must be a non-empty string.")
@@ -106,6 +107,11 @@ class Retriever:
 
         # Search a wider candidate pool so diversity does not cost relevance.
         candidate_limit = min(max(requested * 5, requested), self._store.size)
+        subject = overview_subject(text)
+        category = category_request(text)
+        # A description or category may be entirely absent from the nearest 25.
+        if subject or category:
+            candidate_limit = self._store.size
         query_vector = self._embedder.embed_query(text)
 
         if query_vector.shape[1] != self._store.dimension:
@@ -132,6 +138,20 @@ class Retriever:
                 )
             )
 
+        if subject:
+            focused = site_passages(pool, subject, _GENERIC_NAME_TOKENS)
+            if focused:
+                # Keep the overview first. Rank only supporting historical passages.
+                limit = min(requested, cap)
+                if self._encoder and limit > 1:
+                    focused[1:7] = self._encoder.rank(text, focused[1:7])
+                return focused[:limit]
+            # Keep the normal candidate window for unresolved or compound questions.
+            pool = pool[:requested * 5]
+        if category:
+            pool = [row for row in pool if (row.category or "").casefold() == category]
+            cap = 1
+
         # IndexFlatIP already returns descending order; the explicit sort keeps
         # the contract independent of the index type. With the lexical boost on,
         # a chunk whose property the question names moves ahead of the rest and
@@ -150,21 +170,27 @@ class Retriever:
         overflow: list[RetrievedChunk] = []
         per_property: dict[str, int] = {}
 
+        shortlist = max(requested, 6) if self._encoder else requested
         for chunk in pool:
             key = chunk.unesco_id or chunk.chunk_id
             if per_property.get(key, 0) < cap:
                 per_property[key] = per_property.get(key, 0) + 1
                 selected.append(chunk)
-                if len(selected) == requested:
+                if len(selected) == shortlist:
                     break
             else:
                 overflow.append(chunk)
 
-        if len(selected) < requested:
+        if not category and len(selected) < requested:
             for chunk in overflow:
                 selected.append(chunk)
-                if len(selected) == requested:
+                if len(selected) == shortlist:
                     break
 
         selected.sort(key=order_key)
-        return selected
+        if self._encoder:
+            # Rerank a bounded, diversified shortlist. Retain the lexical priority tier.
+            selected[:6] = self._encoder.rank(text, selected[:6])
+            if self._lexical_boost:
+                selected.sort(key=lambda row: self._name_match_rank(lowered, row))
+        return selected[:requested]
