@@ -1,0 +1,11 @@
+**
+!backend/requirements.txt
+!backend/hta_core/**
+!backend/hta_api/**
+!data/raw/whc001.geojson
+!data/processed/osm/pois.*
+!data/processed/whc001_rag_documents/whc001_faiss*
+!deploy/runpod/start.py
+**/__pycache__
+**/*.pyc
+**/.env*

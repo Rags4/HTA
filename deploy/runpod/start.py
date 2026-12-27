@@ -1,0 +1,45 @@
+"""Run the private Ollama daemon and HTA API in one GPU Pod."""
+import os
+import signal
+import subprocess
+import time
+from urllib.request import urlopen
+
+if not os.environ.get("HTA_CORS_ORIGINS", "").startswith("https://"):
+    raise SystemExit("Set HTA_CORS_ORIGINS to the HTTPS frontend origin before startup.")
+
+
+def stop(*_):
+    raise SystemExit(0)
+
+
+signal.signal(signal.SIGTERM, stop)
+daemon = subprocess.Popen(["ollama", "serve"])
+api = None
+try:
+    for _ in range(60):
+        if daemon.poll() is not None:
+            raise SystemExit("Ollama exited")
+        try:
+            with urlopen("http://127.0.0.1:11434/api/tags", timeout=2):
+                break
+        except OSError:
+            time.sleep(1)
+    else:
+        raise SystemExit("Ollama startup timed out")
+    for key in ("HTA_EMBED_MODEL", "HTA_CHAT_MODEL"):
+        model = os.environ[key]
+        if subprocess.run(["ollama", "show", model], stdout=subprocess.DEVNULL).returncode:
+            subprocess.run(["ollama", "pull", model], check=True)
+    api = subprocess.Popen(["python", "-m", "hta_api"])
+    while api.poll() is None and daemon.poll() is None:
+        time.sleep(1)
+    raise SystemExit(api.returncode or 1)
+finally:
+    for child in (api, daemon):
+        if child and child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
