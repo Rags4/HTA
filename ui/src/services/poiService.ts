@@ -1,3 +1,4 @@
+import { backendFetch } from "./pilot";
 /**
  * Nearby POI client (`GET /v1/locations/nearby`).
  *
@@ -156,7 +157,7 @@ export async function fetchNearbyPois(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12_000);
   try {
-    const response = await fetch(`${integrationConfig.apiBaseUrl}/v1/locations/nearby?${params}`, {
+    const response = await backendFetch(`${integrationConfig.apiBaseUrl}/v1/locations/nearby?${params}`, {
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });

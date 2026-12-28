@@ -1,3 +1,4 @@
+import { backendFetch } from "./pilot";
 /**
  * Weather client (`GET /v1/weather`, backed by Open-Meteo).
  *
@@ -62,7 +63,7 @@ export async function fetchWeather(
       lng: lng.toFixed(4),
       hours: String(hours),
     });
-    const response = await fetch(`${integrationConfig.apiBaseUrl}/v1/weather?${params}`, {
+    const response = await backendFetch(`${integrationConfig.apiBaseUrl}/v1/weather?${params}`, {
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });

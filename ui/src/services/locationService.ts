@@ -1,3 +1,4 @@
+import { backendFetch } from "./pilot";
 /**
  * Global heritage-site catalogue (`GET /v1/locations/sites`).
  *
@@ -125,7 +126,7 @@ export async function fetchGlobalSites(signal?: AbortSignal): Promise<GlobalSite
 
   try {
     const url = `${integrationConfig.apiBaseUrl}/v1/locations/sites?limit=${PAGE_LIMIT}`;
-    const response = await fetch(url, {
+    const response = await backendFetch(url, {
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });

@@ -1,0 +1,24 @@
+{
+  "name": "hta-api-qwen3-8b",
+  "image": "ghcr.io/rags4/hta-api@sha256:04f5ac705253bfed9efb6fd2de870d2ccfccca1cf7dafef33224de1037d33bb0",
+  "category": "NVIDIA",
+  "public": false,
+  "serverless": false,
+  "startJupyter": false,
+  "startSsh": false,
+  "disk": 40,
+  "ports": [],
+  "env": {
+    "HTA_CORS_ORIGINS": "https://replace-before-deploy.invalid",
+    "HTA_REQUIRE_GPU": "true",
+    "HTA_API_DOCS": "false",
+    "HTA_LLM_PROVIDER": "ollama",
+    "HTA_EMBED_MODEL": "bge-m3",
+    "HTA_CHAT_MODEL": "qwen3:8b",
+    "HTA_MODEL_LOAD_MODE": "auto",
+    "HTA_NEURAL_RERANK": "false",
+    "HTA_GROUNDING_STRICT": "true",
+    "OLLAMA_MODELS": "/workspace/ollama",
+    "OLLAMA_HOST": "http://127.0.0.1:11434"
+  }
+}

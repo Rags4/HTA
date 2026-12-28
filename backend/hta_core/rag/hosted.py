@@ -22,6 +22,8 @@ class HostedAnswerer(Answerer):
 
     def _request(self, messages, max_tokens, stream):
         payload = {"model": self.model, "messages": messages, "stream": stream}
+        if self._settings.hosted_url in ("https://api.deepseek.com", "https://api.deepseek.com/v1"):
+            payload["thinking"] = {"type": "disabled"}
         if max_tokens:
             payload["max_tokens"] = max_tokens
         headers = {"Authorization": "Bearer " + self._settings.hosted_key}

@@ -73,3 +73,69 @@ Keep Ollama private. The API has no user authentication. Use an authenticated,
 rate-limited HTTPS gateway to port 8010 before public use. CORS alone cannot
 prevent direct API calls. Set VITE_HTA_API_URL on Vercel to that gateway origin
 and redeploy. Never place Runpod or registry credentials in VITE variables.
+
+## Phase C handoff
+
+The local template.v2.json is a draft for Runpod REST v2 CreateTemplateRequest.
+It pins the Phase B image by digest, disables SSH and Jupyter and requests no
+public ports. It does not contain hosted credentials. The Phase B image lacks
+the newer DeepSeek non-thinking setting. Rebuild and revalidate before using
+that setting in a hosted-chat container. The template uses local Qwen by default.
+
+1. Replace the placeholder CORS origin with the exact HTTPS frontend origin.
+2. Before any paid operation, compare current prices and availability for a
+   single NVIDIA GPU with 24 GB VRAM, 40 GB container disk and a proposed
+   20 GB network volume. These are starting estimates, not reservations.
+3. Choose a volume in the Pod's data center. Replace the placeholder volume ID
+   in pod-storage.example.json and merge this fragment into the Pod request,
+   never the template. Do not combine it with a host-local persistent mount.
+4. Use auto to populate /workspace/ollama once, or preloaded after transferring
+   the manifests and blobs. Check the active model digests against backend/assets.json.
+   Inspect GPU residency during inference. Restart with preloaded and verify cache reuse.
+5. Keep port 11434 private. Test /health and both assistant modes through a private
+   connection. Add an authenticated, rate-limited gateway before enabling ingress.
+   Review ongoing storage charges independently of GPU shutdown.
+
+Offline validation uses jsonschema and a local copy of
+https://docs.runpod.io/api-reference-v2/openapi.json
+Run python deploy/runpod/check_template.py PATH_TO_SPEC from the project root.
+This checks schema and configuration only. No Pod or template is created.
+
+From backend, python -m tools.compare_phase_c compares native Ollama against
+its local OpenAI-style endpoint. Both use the same Taj Mahal question and one
+public source. The loopback client adds /no_think for Qwen3. A single sample
+per mode is a compatibility check, not a throughput or accuracy benchmark.
+For an explicitly approved paid test, put HTA_LLM_API_KEY in the ignored backend/.env
+and run python -m tools.compare_phase_c --hosted-host api.deepseek.com.
+Each invocation can send two billable requests. The comparison hardcodes
+DeepSeek Flash for this provider. No automatic retry or top-up is performed.
+
+### P08 and P09 private pilot
+
+1. Rebuild the Linux image with the updated workflow and verify the GHCR digest.
+   The digest in template.v2.json predates authentication. Never expose that image.
+2. Confirm live GPU stock and hourly cost, storage price and shutdown plan before
+   provisioning. Choose one exact GPU and a network volume in the same data center.
+   Configure RUNPOD_SECRET_HTA_ACCESS_TOKEN as a Pod secret using 32 random bytes
+   encoded as unpadded base64url. Keep this independent of provider credentials.
+3. Render the REST v2 Pod body locally with the following command. It does not
+   submit the body. Review the image provenance and mount before any paid create.
+
+       python deploy/runpod/plan.py --origin https://YOUR-HOST --digest sha256:NEW_DIGEST --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
+
+   Replace the origin with the lowercase production origin without a trailing slash.
+   The only exposed port is 8010/http. Use auto for initial download to /workspace/ollama,
+   then --mode preloaded for subsequent starts. The GPU check requires pinned
+   BGE-M3 and Qwen3:8b manifests, 1024-dimensional embeddings and nonzero VRAM
+   for each model at startup. Partial CPU offload remains possible. The FAISS
+   index and mapping ship in the image. Neural reranking remains disabled.
+4. Verify unauthenticated /health returns 401, then check authenticated /health,
+   retrieval, query, streaming and locations via the HTTPS proxy. Confirm model
+   VRAM in startup logs. Stop on a mismatch. Keep Ollama private.
+5. Set VITE_HTA_PRIVATE_API=true and VITE_HTA_API_URL to the exact HTTPS proxy
+   origin in Vercel and rebuild. Enter the pilot token at runtime on a trusted
+   device. Reload clears in-memory access. Never put tokens in VITE variables.
+   The single-worker limit is shared across authenticated requests (60 per minute).
+   Rotate the secret and restart to revoke access. For a public rollout replace
+   shared access with individual identities and enforce upstream abuse limits.
+   To restore catalogue mode remove both Vite settings and redeploy.

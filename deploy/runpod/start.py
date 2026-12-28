@@ -43,6 +43,9 @@ try:
             if load_mode == "preloaded":
                 raise SystemExit(f"Preloaded model missing: {model}")
             subprocess.run(["ollama", "pull", model], check=True)
+    if os.getenv("HTA_REQUIRE_GPU") == "true":
+        from hta_core.gpu import verify_gpu
+        verify_gpu(models)
     api = subprocess.Popen(["python", "-m", "hta_api"])
     while api.poll() is None and daemon.poll() is None:
         time.sleep(1)

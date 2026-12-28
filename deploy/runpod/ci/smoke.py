@@ -1,14 +1,15 @@
 """CPU-only smoke test for the built HTA image. Never contacts a model provider."""
 import json
+import os
 import time
 from urllib.request import Request, urlopen
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 BASE = "http://127.0.0.1:8010"
 
 
 def request(path, data=None):
-    req = Request(BASE + path, headers={"Content-Type": "application/json"},
+    req = Request(BASE + path, headers={"Authorization": "Bearer " + os.environ["HTA_ACCESS_TOKEN"], "Content-Type": "application/json"},
                   data=json.dumps(data).encode() if data else None)
     with urlopen(req, timeout=15) as response:
         assert response.status == 200
@@ -24,6 +25,11 @@ def main():
             time.sleep(1)
     else:
         raise RuntimeError("No API startup")
+    try:
+        with urlopen(BASE + "/health", timeout=5):
+            raise AssertionError("Anonymous health request succeeded")
+    except HTTPError as exc:
+        assert exc.code == 401
     assert health["status"] == "ok" and health["grounding"]["strict"], health
     assert health["index"]["vectors"] == 10330 and health["index"]["dimension"] == 1024
     assert json.loads(request("/v1/locations/sites?limit=1"))["total"] == 1273

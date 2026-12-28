@@ -40,9 +40,9 @@ jobs:
       - name: Check dependencies and backend tests
         run: |
           docker run --rm --network none "$IMAGE" python -m pip check
-          docker run --rm --network none -v "$PWD/backend/tools:/opt/hta/backend/tools:ro" \
+          docker run --rm --network none -e HTA_API_HOST=127.0.0.1 -v "$PWD/backend/tools:/opt/hta/backend/tools:ro" \
             -v "$PWD/deploy/runpod:/opt/hta/deploy/runpod:ro" "$IMAGE" \
-            python -m pytest -q -p no:cacheprovider tools/verify_providers.py tools/verify_p0.py tools/verify_rerank.py
+            python -m pytest -q -p no:cacheprovider tools/verify_pilot.py tools/verify_providers.py tools/verify_p0.py tools/verify_rerank.py
       - name: Verify real Ollama starts and refuses missing preloaded weights
         run: |
           result=0
@@ -56,7 +56,7 @@ jobs:
           printf '#!/bin/sh\nexec python /ci/fixture.py "$@"\n' > deploy/runpod/ci/ollama
           chmod +x deploy/runpod/ci/ollama
           trap 'docker logs hta-smoke; docker rm -f hta-smoke' EXIT
-          docker run -d --name hta-smoke --network none -v "$PWD/deploy/runpod/ci:/ci:ro" \
+          docker run -d -e HTA_ACCESS_TOKEN=isolated-ci-only-00000000000000000000000000000000 --name hta-smoke --network none -v "$PWD/deploy/runpod/ci:/ci:ro" \
             -e PATH=/ci:/usr/local/bin:/usr/bin:/bin -e HTA_MODEL_LOAD_MODE=preloaded \
             -e HTA_CORS_ORIGINS=https://example.invalid "$IMAGE"
           docker exec hta-smoke python /ci/smoke.py

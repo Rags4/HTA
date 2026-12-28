@@ -1,3 +1,4 @@
+import { backendFetch } from "./pilot";
 /**
  * HTA integration seam.
  *
@@ -245,7 +246,7 @@ export async function askAssistant(
   };
 
   try {
-    const response = await fetch(`${integrationConfig.apiBaseUrl}${endpoint}`, {
+    const response = await backendFetch(`${integrationConfig.apiBaseUrl}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
@@ -394,7 +395,7 @@ export async function askAssistantStream(
 
   let response: Response;
   try {
-    response = await fetch(`${integrationConfig.apiBaseUrl}${streamPath}`, {
+    response = await backendFetch(`${integrationConfig.apiBaseUrl}${streamPath}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({
@@ -600,7 +601,7 @@ export interface RagHealth {
 export async function probeRag(signal?: AbortSignal): Promise<RagHealth | null> {
   if (!integrationConfig.apiBaseUrl) return null;
   try {
-    const response = await fetch(`${integrationConfig.apiBaseUrl}/health`, {
+    const response = await backendFetch(`${integrationConfig.apiBaseUrl}/health`, {
       method: "GET",
       headers: { Accept: "application/json" },
       signal,

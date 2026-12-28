@@ -61,6 +61,17 @@ class Provider(unittest.TestCase):
         self.assertTrue(list(service.stream_answer(q))[-1]["data"]["grounded"])
         self.assertEqual(calls, [False, True])
 
+    def test_deepseek(self):
+        def handle(request):
+            self.assertEqual(str(request.url), "https://api.deepseek.com/chat/completions")
+            data = json.loads(request.content)
+            self.assertEqual(data["thinking"], {"type": "disabled"})
+            self.assertEqual(data["model"], "deepseek-flash")
+            self.assertEqual(data["max_tokens"], 128)
+            return httpx.Response(200, json={"choices": [{"message": {"content": TEXT}}]})
+        cfg = self.settings.with_overrides(hosted_url="https://api.deepseek.com", chat_model="deepseek-flash")
+        self.assertEqual(HostedAnswerer(cfg, httpx.MockTransport(handle))._chat("test", 128), TEXT)
+
     def test_errors(self):
         def timeout(request):
             raise httpx.ReadTimeout("fake-secret")
