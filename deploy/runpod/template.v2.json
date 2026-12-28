@@ -1,6 +1,6 @@
 {
   "name": "hta-api-qwen3-8b",
-  "image": "ghcr.io/rags4/hta-api@sha256:244691085aa93117740a2b1bdfcdac136df481baf685df93070c21121ce7306d",
+  "image": "ghcr.io/rags4/hta-api@sha256:88a70a570a4132ba764341f958936c1873ea3095c057d770288cfca7b2ceb58b",
   "category": "NVIDIA",
   "public": false,
   "serverless": false,

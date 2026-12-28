@@ -77,7 +77,7 @@ and redeploy. Never place Runpod or registry credentials in VITE variables.
 ## Phase C handoff
 
 The local template.v2.json is a draft for Runpod REST v2 CreateTemplateRequest.
-It pins the verified P15 image, disables SSH and Jupyter and requests no
+It pins the verified P15D image, disables SSH and Jupyter and requests no
 public ports. Local Qwen needs no hosted API key.
 
 1. Confirm the CORS origin matches https://hta-theta.vercel.app.
@@ -119,7 +119,7 @@ DeepSeek Flash for this provider. No automatic retry or top-up is performed.
 3. Render the REST v2 Pod body locally with the following command. It does not
    submit the body. Review the image provenance and mount before any paid create.
 
-       python deploy/runpod/plan.py --origin https://hta-theta.vercel.app --digest sha256:244691085aa93117740a2b1bdfcdac136df481baf685df93070c21121ce7306d --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
+       python deploy/runpod/plan.py --origin https://hta-theta.vercel.app --digest sha256:88a70a570a4132ba764341f958936c1873ea3095c057d770288cfca7b2ceb58b --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
 
    Replace the origin with the lowercase production origin without a trailing slash.
    The only exposed port is 8010/http. Use auto for initial download to /workspace/ollama,
@@ -156,7 +156,7 @@ from the pinned image. It does not test generation or GPU residency.
 
 ## P15A local verification
 
-The template pins the verified Linux amd64 image built from fa7e3a4.
+The template pins the verified Linux amd64 image built from 19998fd.
 Shared pilot mode remains the default. Named access requires separate configuration.
 
 ### Named pilot users
