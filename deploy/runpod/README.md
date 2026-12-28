@@ -69,7 +69,7 @@ Keep the default command. Set HTA_CORS_ORIGINS to the Vercel production origin
 including https and no trailing slash. Initial startup downloads bge-m3 and qwen3:8b.
 Check GPU usage, /health, retrieval and streaming before connecting the frontend.
 
-Keep Ollama private. The pinned image uses a shared pilot token. Use an authenticated,
+Keep Ollama private. The template defaults to a shared pilot token. Use an authenticated,
 rate-limited HTTPS gateway to port 8010 before public use. CORS alone cannot
 prevent direct API calls. Set VITE_HTA_API_URL on Vercel to that gateway origin
 and redeploy. Never place Runpod or registry credentials in VITE variables.
@@ -77,7 +77,7 @@ and redeploy. Never place Runpod or registry credentials in VITE variables.
 ## Phase C handoff
 
 The local template.v2.json is a draft for Runpod REST v2 CreateTemplateRequest.
-It pins the verified Phase C image, disables SSH and Jupyter and requests no
+It pins the verified P15 image, disables SSH and Jupyter and requests no
 public ports. Local Qwen needs no hosted API key.
 
 1. Confirm the CORS origin matches https://hta-theta.vercel.app.
@@ -119,7 +119,7 @@ DeepSeek Flash for this provider. No automatic retry or top-up is performed.
 3. Render the REST v2 Pod body locally with the following command. It does not
    submit the body. Review the image provenance and mount before any paid create.
 
-       python deploy/runpod/plan.py --origin https://hta-theta.vercel.app --digest sha256:eed634a45faba74fba167d8774468d954274d93bfce9a36f6b85e6a5f38d6644 --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
+       python deploy/runpod/plan.py --origin https://hta-theta.vercel.app --digest sha256:244691085aa93117740a2b1bdfcdac136df481baf685df93070c21121ce7306d --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
 
    Replace the origin with the lowercase production origin without a trailing slash.
    The only exposed port is 8010/http. Use auto for initial download to /workspace/ollama,
@@ -156,8 +156,8 @@ from the pinned image. It does not test generation or GPU residency.
 
 ## P15A local verification
 
-The pinned Phase C image still uses shared credentials. Rebuild and test a
-new image before enabling the following local changes on any deployed API.
+The template pins the verified Linux amd64 image built from fa7e3a4.
+Shared pilot mode remains the default. Named access requires separate configuration.
 
 ### Named pilot users
 

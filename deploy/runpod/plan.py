@@ -11,7 +11,7 @@ def plan(origin, digest, dc, volume, gpu, mode="auto"):
             r"https://[a-z0-9-]+(?:[.][a-z0-9-]+)+", origin):
         raise ValueError("Use the reviewed frontend origin in the template")
     if not re.fullmatch("sha256:[a-f0-9]{64}", digest) or base["image"] != "ghcr.io/rags4/hta-api@" + digest:
-        raise ValueError("Supply the verified new Phase C image digest")
+        raise ValueError("Supply the verified image digest from the template")
     if not all(x.strip() for x in (dc, volume, gpu)) or mode not in ("auto", "preloaded"):
         raise ValueError("Missing placement or invalid model mode")
     env = dict(base["env"], HTA_CORS_ORIGINS=origin, HTA_MODEL_LOAD_MODE=mode)
