@@ -114,6 +114,16 @@ def build_prompt(
     detail: str = "short",
 ) -> str:
     """Full prompt sent to the chat model."""
+    from .localized import country_glossary, country_site
+    lang = language.lower().split("-")[0]
+    if lang in ("ta", "hi") and country_site(question, lang):
+        target = "Tamil" if lang == "ta" else "Hindi"
+        countries = "\n".join(f"[Source {i}] {row.site_name}: {row.country}"
+                              for i, row in enumerate(results, 1))
+        return (f"Question: {question}\nUNESCO site and country data:\n{countries}\n"
+                f"Translation glossary (spellings only, not evidence): {country_glossary(lang)}\n"
+                f"Write only the country name in {target} script followed by the exact English "
+                "citation [Source N] of the matching row. No other words or punctuation.")
     context = build_context(results, question, compact=detail == "short")
     prompt = SYSTEM_TEMPLATE.format(context=context, question=question.strip())
     if overview_subject(question) and results and len({r.unesco_id for r in results}) == 1:

@@ -1,3 +1,4 @@
+import { heritageFollowup } from "@/services/heritageFollowup";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -573,8 +574,11 @@ export default function AssistantPage() {
   };
 
   const send = async (raw: string, retry?: ChatMessage) => {
-    const question = raw.trim();
-    if (!question || inFlightRef.current) return;
+    const original = raw.trim();
+    if (!original || inFlightRef.current) return;
+    const previous = messages[messages.length - 1];
+    const question = retry || previous?.role !== "assistant" || previous.error || previous.grounding?.withheld
+      ? original : heritageFollowup(original, chatLanguage, previous.sources);
 
     const mode = retry?.mode ?? assistantMode;
     const locale = retry?.retryLanguage ?? chatLanguage;
@@ -599,7 +603,7 @@ export default function AssistantPage() {
       setListening(false);
       setInput("");
       setVoiceNotice(null);
-      const user: ChatMessage = { id: nextMessageId(), role: "user", text: question };
+      const user: ChatMessage = { id: nextMessageId(), role: "user", text: original };
       setMessages((prev) => [...prev, user, message]);
     } else {
       setMessages((prev) => prev.map((item) => item.id === id ? message : item));

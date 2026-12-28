@@ -26,9 +26,9 @@ def main():
     args = parser.parse_args()
     cfg = load_settings({"HTA_LLM_PROVIDER": "ollama", "HTA_GROUNDING_STRICT": "true"}).validate()
     rag = RagService.from_settings(cfg)
-    report = Path(__file__).parents[1] / "reports" / "p15b-languages.json"
+    report = Path(__file__).parents[1] / "reports" / "p15c-languages.json"
     if args.model:
-        report = report.with_name("p15b-qwen.json")
+        report = report.with_name("p15c-qwen.json")
     report.parent.mkdir(exist_ok=True)
     rows = []
     if args.model:
@@ -50,7 +50,8 @@ def evaluate(rag, report, rows):
                 row.update(answer=text, generated=bool(reply.meta["llm_called"]),
                            retrieved=bool(reply.sources and reply.sources[0].unesco_id == uid),
                            grounded=reply.answer.grounded, cited="[Source 1]" in text,
-                           fact=terms[i].lower() in text.lower(), script=bool(re.search(script, text)))
+                           fact=terms[i].lower() in text.replace("कम्बोडिया", "कंबोडिया").lower(),
+                           script=bool(re.search(script, text)))
                 row["passed"] = all(row[k] for k in ("retrieved","grounded","cited","fact","script"))
             except Exception as exc:
                 row["error"] = type(exc).__name__

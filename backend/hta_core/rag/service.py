@@ -24,7 +24,7 @@ from ..errors import InvalidQuestionError, QuestionTooLongError
 from .answerer import Answerer
 from .hosted import HostedAnswerer
 from .embedder import OllamaEmbedder
-from .localized import localized_reply, resolve
+from .localized import blocked_reply, grounding_claim, localized_reply, resolve
 from .grounding import WITHHELD_ANSWER_TEXT, validate_grounding
 from .index_store import IndexStore
 from .modes import DetailLevel, ResponseMode
@@ -208,6 +208,18 @@ class RagService:
         }
 
     # -- request handling -------------------------------------------------
+    def _check_claim(self, key, intent, language, results, text, fact, answer):
+        claim = fact[1] if fact else grounding_claim(key, intent, language, results, answer)
+        report = validate_grounding(
+            claim or answer, results, text,
+            min_coverage=self._settings.grounding_min_coverage,
+            min_entity_support=self._settings.grounding_min_entity_support,
+        )
+        if not claim and answer:
+            return replace(report, status="warning", is_grounded=False,
+                           flags=(*report.flags, "localized_claim_mismatch"))
+        return report
+
     def query(
         self,
         question: str,
@@ -264,13 +276,7 @@ class RagService:
         else:
             self._answerer.ensure_model()
             composed = self._answerer.compose(text, results, language, parsed_detail.value)
-        report = validate_grounding(
-            fact[1] if fact else composed.answer,
-            results,
-            text,
-            min_coverage=self._settings.grounding_min_coverage,
-            min_entity_support=self._settings.grounding_min_entity_support,
-        )
+        report = self._check_claim(key, intent, language, results, text, fact, composed.answer)
 
         withheld = False
         answer_text = composed.answer
@@ -280,7 +286,7 @@ class RagService:
         elif self._settings.grounding_strict and not report.is_grounded:
             withheld = True
             report = replace(report, status="blocked", withheld=True)
-            answer_text = WITHHELD_ANSWER_TEXT
+            answer_text = blocked_reply(language, WITHHELD_ANSWER_TEXT)
 
         generation_ms = composed.latency_ms
         meta["latency_ms"] = {
@@ -418,13 +424,7 @@ class RagService:
 
         answer_text = "".join(parts).strip()
         generation_ms = int((time.perf_counter() - generation_started) * 1000)
-        report = validate_grounding(
-            fact[1] if fact else answer_text,
-            results,
-            text,
-            min_coverage=self._settings.grounding_min_coverage,
-            min_entity_support=self._settings.grounding_min_entity_support,
-        )
+        report = self._check_claim(key, intent, language, results, text, fact, answer_text)
 
         withheld = False
         if clarification:
@@ -435,7 +435,7 @@ class RagService:
         elif not emit_deltas:
             withheld = True
             report = replace(report, status="blocked", withheld=True)
-            answer_text = WITHHELD_ANSWER_TEXT
+            answer_text = blocked_reply(language, WITHHELD_ANSWER_TEXT)
             yield {"event": "delta", "data": {"text": answer_text}}
 
         yield {"event": "grounding", "data": report.to_dict()}
