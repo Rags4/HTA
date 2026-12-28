@@ -31,6 +31,8 @@ def health(service: RagService = Depends(get_service)) -> dict:
     probe is a blocking call.
     """
     payload = service.health()
+    payload = dict(payload)
+    payload["index"] = {k: v for k, v in payload.get("index", {}).items() if not k.endswith("_path")}
     models = payload.get("models", {})
     embed = models.get("embed", {})
     embed_ok = embed.get("reachable") and embed.get("embed_model_present")

@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { SaveButton } from "@/components/heritage/SaveButton";
 import { useAppState } from "@/context/AppStateContext";
-import { stateOf } from "@/services/heritageService";
+import { stateOf } from "@/services/siteState";
 import type { HeritageSite } from "@/types/heritage";
 
 const categoryTone = {

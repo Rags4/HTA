@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { SaveButton } from "@/components/heritage/SaveButton";
-import { stateOf } from "@/services/heritageService";
+import { stateOf } from "@/services/siteState";
 import type { HeritageSite } from "@/types/heritage";
 
 /**

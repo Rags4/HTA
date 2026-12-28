@@ -69,7 +69,7 @@ Keep the default command. Set HTA_CORS_ORIGINS to the Vercel production origin
 including https and no trailing slash. Initial startup downloads bge-m3 and qwen3:8b.
 Check GPU usage, /health, retrieval and streaming before connecting the frontend.
 
-Keep Ollama private. The API has no user authentication. Use an authenticated,
+Keep Ollama private. The pinned image uses a shared pilot token. Use an authenticated,
 rate-limited HTTPS gateway to port 8010 before public use. CORS alone cannot
 prevent direct API calls. Set VITE_HTA_API_URL on Vercel to that gateway origin
 and redeploy. Never place Runpod or registry credentials in VITE variables.
@@ -133,7 +133,7 @@ DeepSeek Flash for this provider. No automatic retry or top-up is performed.
 5. Set VITE_HTA_PRIVATE_API=true and VITE_HTA_API_URL to the exact HTTPS proxy
    origin in Vercel and rebuild. Enter the pilot token at runtime on a trusted
    device. Reload clears in-memory access. Never put tokens in VITE variables.
-   The single-worker limit is shared across authenticated requests (60 per minute).
+   Shared pilot access has one quota of 60 requests per minute per worker.
    Rotate the secret and restart to revoke access. For a public rollout replace
    shared access with individual identities and enforce upstream abuse limits.
    To restore catalogue mode remove both Vite settings and redeploy.
@@ -153,3 +153,57 @@ means investigate authentication, model availability, strict grounding or index
 integrity. Run at most once per minute to conserve the shared pilot quota.
 No external monitoring service or scheduler is enabled. The probe is separate
 from the pinned image. It does not test generation or GPU residency.
+
+## P15A local verification
+
+The pinned Phase C image still uses shared credentials. Rebuild and test a
+new image before enabling the following local changes on any deployed API.
+
+### Named pilot users
+
+Choose one authentication mode. For individual pilot access, remove both
+HTA_ACCESS_TOKEN and RUNPOD_SECRET_HTA_ACCESS_TOKEN from the backend environment.
+Inject HTA_USER_TOKENS as a server-side JSON object mapping distinct operator
+IDs to separate tokens. Use a secrets manager to generate 32 random bytes per
+user encoded as unpadded base64url. Do not reuse a model provider key. Distribute
+each token privately. The existing pilot form accepts the individual token.
+Keep the production HTTPS origin exact. Remove an entry and restart all workers
+to revoke that identity. Test the removed token for 401 before handing over.
+
+Each identity has 60 authenticated requests per minute per worker. The app
+accepts up to 100 named users. POST payloads are capped at 64 KiB in protected
+mode. This is a private pilot. Public use still needs managed account lifecycle,
+gateway abuse prevention, shared quotas across workers and capacity tests.
+Bind to loopback for local development. Always configure credentials explicitly
+when overriding the bind address on the uvicorn command line.
+
+### Verification and recovery
+
+Run from backend with the local HTA Python environment and Ollama available.
+
+    python -m tools.verify_local_load
+    python -m tools.recovery_drill
+    python -m pytest -q tools/verify_pilot.py tools/verify_multilingual.py
+
+The load check uses temporary credentials and four concurrent in-process
+clients. It tests retrieval and sites, not generated-answer throughput.
+The drill needs the complete manifest dataset and about 4 GB free scratch
+space. It verifies every source, creates and restores a temporary archive,
+loads FAISS, damages only the temporary mapping and verifies its recovery.
+Keep independent durable backups of the manifest and source assets. The
+temporary drill archive is discarded. No secret files are included.
+
+### Local alert integration
+
+For named access, reserve a separate monitor identity. Supply its matching
+HTA_MONITOR_TOKEN to the probe process only. From the project root run
+
+    python deploy/runpod/healthcheck.py --state backend/reports/pilot.state
+
+Use a dedicated writable state path in a private directory. One scheduler
+should invoke the probe per instance. The JSON event is alert on a new
+failure, recovered on return to healthy, and null for unchanged status.
+Exit status remains nonzero during repeated failures. On an authentication
+failure check the probe credential, on degradation inspect Ollama availability,
+and on index mismatch stop traffic and verify assets against the manifest.
+No automatic restarts, external alerts or scheduled jobs are installed.

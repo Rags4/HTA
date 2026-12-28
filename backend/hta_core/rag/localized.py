@@ -7,6 +7,7 @@ from .types import RetrievedChunk
 
 
 _SITES = {
+    "Historic Sanctuary of Machu Picchu": ("274", ("மச்சு பிச்சு",), ("माचू पिचू",)),
     "Group of Monuments at Mahabalipuram": ("249", ("மகாபலிபுரம்", "மாமல்லபுரம்"), ("महाबलीपुरम", "मामल्लपुरम")),
     "Great Living Chola Temples": ("250", ("சோழர் கோயில்கள்", "சோழர் கோவில்கள்", "பெரிய சோழர் கோயில்கள்"), ("चोल मंदिर", "महान चोल मंदिर")),
     "Group of Monuments at Hampi": ("241", ("ஹம்பி",), ("हम्पी", "हंपी")),
@@ -15,6 +16,7 @@ _SITES = {
     "Ellora Caves": ("243", ("எல்லோரா குகைகள்",), ("एलोरा की गुफाएँ", "एलोरा की गुफाएं")),
 }
 _COUNTRIES = {
+    "Peru": ("பெரு", "पेरू"),
     "India": ("இந்தியா", "भारत"),
     "Cambodia": ("கம்போடியா", "कंबोडिया"),
 }
@@ -77,7 +79,7 @@ def resolve(question: str, language: str) -> tuple[str, str]:
             return f"List {category} heritage sites", "list"
     for name, (uid, tamil, hindi) in _SITES.items():
         if any(q in (f"{form} வரலாறு என்ன", f"{form} வரலாறு", f"{form} வரலாற்றை கூறுங்கள்",
-                     f"{form} வரலாற்றை சொல்லுங்கள்") for form in _GENITIVES[uid]):
+                     f"{form} வரலாற்றை சொல்லுங்கள்") for form in _GENITIVES.get(uid, ())):
             return f"Tell me about {name}", "history"
         for alias in (name, *_ALIASES.get(uid, ()), *tamil, *hindi):
             a = re.escape(alias.casefold())
@@ -114,6 +116,8 @@ def localized_reply(key: str, intent: str, language: str, rows: list[RetrievedCh
     if intent == "history":
         name = key.removeprefix("Tell me about ")
         uid = _SITES[name][0]
+        if uid not in _HISTORY:
+            return None
         source, ta, hi = _HISTORY[uid]
         for n, row in enumerate(rows, 1):
             if row.site_name == name and row.unesco_id == uid and any(source in d for d in descriptions(row.text)):

@@ -55,3 +55,56 @@ def test_weights():
     models[0]["digest"] = "wrong"
     with pytest.raises(RuntimeError, match="manifest"):
         verify_gpu(["bge-m3"], rpc)
+
+
+def test_individuals(monkeypatch):
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    from fastapi import Request
+    from hta_api import access
+
+    monkeypatch.setenv("HTA_API_HOST", "0.0.0.0")
+    monkeypatch.setenv("HTA_CORS_ORIGINS", "https://pilot.example.org")
+    for key in ("HTA_ACCESS_TOKEN", "RUNPOD_SECRET_HTA_ACCESS_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
+    users = {"alice": "a"*43, "bob": "b"*43}
+    for bad in ["{}", "invalid", json.dumps(dict(users, bob=users["alice"]))]:
+        monkeypatch.setenv("HTA_USER_TOKENS", bad)
+        with pytest.raises(RuntimeError):
+            create_app()
+    monkeypatch.setenv("HTA_USER_TOKENS", json.dumps(users))
+    app = create_app()
+
+    @app.post("/fixture")
+    async def fixture(request: Request):
+        return [request.state.identity, len(await request.body())]
+
+    alice = {"Authorization": "Bearer " + users["alice"]}
+    bob = {"Authorization": "Bearer " + users["bob"]}
+    # Exercise the shared limiter without starting the models.
+    client = TestClient(app)
+    assert client.post("/fixture", headers=bob, content=iter([b"x"*65536,b"y"])).status_code == 413
+    assert client.post("/fixture", headers=bob, content=b"ok").json() == ["bob", 2]
+    assert client.post("/fixture", headers=list(alice.items())+list(bob.items())).status_code == 401
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(lambda _: client.post("/fixture", headers=alice).status_code, range(72)))
+    assert results.count(200) == 60 and results.count(429) == 12
+    assert client.post("/fixture", headers=bob).status_code == 200
+    monkeypatch.setenv("HTA_USER_TOKENS", json.dumps({"bob": users["bob"]}))
+    assert TestClient(create_app()).get("/health", headers=alice).status_code == 401
+
+
+def test_monitor(tmp_path):
+    from pathlib import Path
+    import runpy
+
+    probe = runpy.run_path(str(Path(__file__).resolve().parents[2] / "deploy/runpod/healthcheck.py"))
+    change = probe["transition"]
+    state = tmp_path / "pilot.state"
+    assert change(state, "ok") is None
+    assert change(state, "degraded") == "alert"
+    assert change(state, "degraded") is None
+    assert change(state, "ok") == "recovered"
+    assert change(state, "ok") is None
+    with pytest.raises(ValueError):
+        change(tmp_path / ".env", "degraded")

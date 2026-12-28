@@ -1,10 +1,34 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import { CATEGORY_LABELS, catalogueStats, featuredSites, getSite, nearbySites, sitesInClass }
+  from "./src/services/heritageService";
+
+// Compute the landing page from the same frozen snapshot as the full catalogue.
+// Only secondary routes need to download and index all UNESCO records.
+const home = {
+  CATEGORY_LABELS, catalogueStats, featuredSites,
+  heroPrimary: getSite("tn-brihadisvara-thanjavur"),
+  heroSecondary: getSite("tn-meenakshi-madurai"),
+  nearby: nearbySites({ lat: 10.7828, lng: 79.1318 }, { radiusKm: 120, limit: 4 }),
+  classCounts: Object.fromEntries((Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[])
+    .map(key => [key, sitesInClass(key).length])),
+};
 
 // HTA frontend. The dev server is intentionally bound to localhost only.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), {
+    name: "hta-home",
+    resolveId(id) {
+      if (id === "virtual:hta-home") return "\0" + id;
+    },
+    load(id) {
+      if (id === "\0virtual:hta-home") {
+        return Object.entries(home).map(([key, value]) =>
+          `export const ${key} = ${JSON.stringify(value)};`).join("\n");
+      }
+    },
+  }],
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },

@@ -15,12 +15,6 @@ or:
 
 from __future__ import annotations
 
-from collections import deque
-import os
-import re
-import secrets
-import time
-from fastapi.responses import JSONResponse
 import logging
 import threading
 from contextlib import asynccontextmanager
@@ -39,6 +33,7 @@ from hta_core.locations.weather import WeatherProvider
 from hta_core.rag.service import RagService
 
 from . import __version__
+from .access import AccessGuard, credentials
 from .errors import install_error_handlers
 from .routers import assistant, health, locations, weather
 from .settings import ApiSettings, load_api_settings
@@ -175,43 +170,20 @@ def create_app(
             app.state.poi_store = None
             logger.info("RAG service released.")
 
-    token = os.getenv("RUNPOD_SECRET_HTA_ACCESS_TOKEN") or os.getenv("HTA_ACCESS_TOKEN")
-    if token or settings.host not in ("localhost", "127.0.0.1", "::1"):
-        if not re.fullmatch("[A-Za-z0-9_-]{43,128}", token or "") or token == os.getenv("HTA_LLM_API_KEY"):
-            raise RuntimeError("A separate random 32-byte URL-safe pilot token is required")
-        if len(settings.cors_origins) != 1 or not re.fullmatch(
-                r"https://[a-z0-9-]+(?:[.][a-z0-9-]+)+", settings.cors_origins[0]):
-            raise RuntimeError("One HTTPS pilot origin required")
+    identities = credentials(settings)
     app = FastAPI(
         title="HTA — Heritage Tourism Assistant API",
         description=DESCRIPTION,
         version=f"api {__version__} · core {core_version}",
         lifespan=lifespan,
-        docs_url="/docs" if settings.docs_enabled and not token else None,
+        docs_url="/docs" if settings.docs_enabled and not identities else None,
         redoc_url=None,
-        openapi_url="/openapi.json" if settings.docs_enabled and not token else None,
+        openapi_url="/openapi.json" if settings.docs_enabled and not identities else None,
     )
 
     app.state.api_settings = settings
-    if token:
-        # One shared pilot, one worker. CORS wraps this guard for preflight.
-        calls = deque()
-
-        @app.middleware("http")
-        async def pilot(request, call_next):
-            auth = request.headers.get("authorization", "").encode()
-            if not secrets.compare_digest(auth, ("Bearer " + token).encode()):
-                return JSONResponse({"detail": "Unauthorized"}, 401, headers={"WWW-Authenticate": "Bearer"})
-            now = time.monotonic()
-            while calls and now - calls[0] >= 60:
-                calls.popleft()
-            if len(calls) >= 60:
-                return JSONResponse({"detail": "Pilot limit reached"}, 429, headers={"Retry-After": "60"})
-            calls.append(now)
-            response = await call_next(request)
-            response.headers["Cache-Control"] = "private, no-store"
-            return response
-
+    if identities:
+        app.add_middleware(AccessGuard, identities=identities)
 
     app.add_middleware(
         CORSMiddleware,

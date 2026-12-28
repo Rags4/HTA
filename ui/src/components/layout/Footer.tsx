@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { catalogueStats } from "@/services/heritageService";
+import { catalogueStats } from "virtual:hta-home";
 import { Icon } from "@/components/ui/Icon";
 
 const columns = [

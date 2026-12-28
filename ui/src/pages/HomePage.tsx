@@ -13,10 +13,11 @@ import {
   CATEGORY_LABELS,
   catalogueStats,
   featuredSites,
-  getSite,
-  nearbySites,
-  sitesInClass,
-} from "@/services/heritageService";
+  nearby,
+  heroPrimary,
+  heroSecondary,
+  classCounts,
+} from "virtual:hta-home";
 import { demoExperiences, EXPERIENCE_LABELS } from "@/data/experiences";
 import type { HeritageClass } from "@/types/heritage";
 
@@ -27,7 +28,6 @@ const classCards: { key: HeritageClass; icon: "landmark" | "spark" | "leaf"; ton
 ];
 
 /** Reference point used by the "nearby" strip on the home page. */
-const HOME_ORIGIN = { lat: 10.7828, lng: 79.1318 }; // Thanjavur
 
 export default function HomePage() {
   const { t } = useAppState();
@@ -35,13 +35,10 @@ export default function HomePage() {
   const compact = useCompactViewport();
   const [query, setQuery] = useState("");
 
-  const nearby = nearbySites(HOME_ORIGIN, { radiusKm: 120, limit: 4 });
   const experiences = demoExperiences.filter((item) =>
     ["festival", "craft", "food", "performance"].includes(item.kind),
   ).slice(0, 6);
 
-  const heroPrimary = getSite("tn-brihadisvara-thanjavur");
-  const heroSecondary = getSite("tn-meenakshi-madurai");
 
   return (
     <>
@@ -192,7 +189,7 @@ export default function HomePage() {
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {classCards.map((card) => {
             const meta = CATEGORY_LABELS[card.key];
-            const count = sitesInClass(card.key).length;
+            const count = classCounts[card.key];
             return (
               <Link
                 key={card.key}

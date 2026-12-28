@@ -1,7 +1,9 @@
-import { curatedTamilNaduSites } from "@/data/tamilNaduSites";
-import rawSnapshot from "@/data/unesco.snapshot.json";
-import rawImages from "@/data/site-images.json";
-import datasetImageData from "@/data/dataset-images.json";
+import { stateOf } from "./siteState";
+export { stateOf } from "./siteState";
+import { curatedTamilNaduSites } from "../data/tamilNaduSites";
+import rawSnapshot from "../data/unesco.snapshot.json";
+import rawImages from "../data/site-images.json";
+import datasetImageData from "../data/dataset-images.json";
 import type { HeritageClass, HeritageSite, HeritageSource, GeoPoint } from "@/types/heritage";
 
 /* ------------------------------------------------------------------ *
@@ -292,12 +294,6 @@ export const CATEGORY_LABELS: Record<HeritageClass, { title: string; blurb: stri
 export function matchesClass(site: HeritageSite, target: HeritageClass): boolean {
   if (site.category === target) return true;
   return target === "natural" && site.tags.includes("Mixed");
-}
-
-export function stateOf(site: HeritageSite): string {
-  if (site.location.state) return site.location.state;
-  if (site.location.country && site.location.country !== "India") return site.location.country;
-  return site.category === "intangible" ? "India — living tradition" : "India — other states";
 }
 
 // A transnational property belongs to each participating country, once per group.

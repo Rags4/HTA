@@ -51,6 +51,15 @@ class Multilingual(unittest.TestCase):
                     self.assertEqual({r.unesco_id for r in result.sources}, {uid})
                     self.assertIn(term, result.answer.text)
 
+    def test_peru(self):
+        for lang, question, country in (
+            ("hi", "माचू पिचू किस देश में है?", "पेरू"),
+            ("ta", "மச்சு பிச்சு எந்த நாட்டில் உள்ளது?", "பெரு"),
+        ):
+            reply = self.check_modes(question, lang)
+            self.assertEqual(reply.sources[0].unesco_id, "274")
+            self.assertIn(country, reply.answer.text)
+
     def test_lists(self):
         for category, ta, hi in (("Natural", "இயற்கை", "प्राकृतिक"),
                                  ("Mixed", "கலப்பு", "मिश्रित"),
