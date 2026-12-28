@@ -7,9 +7,10 @@ import re
 
 def plan(origin, digest, dc, volume, gpu, mode="auto"):
     base = json.loads(Path(__file__).with_name("template.v2.json").read_text("utf8"))
-    if not re.fullmatch(r"https://[a-z0-9-]+(?:[.][a-z0-9-]+)+", origin) or origin.endswith(".invalid"):
-        raise ValueError("Supply the exact HTTPS frontend origin")
-    if not re.fullmatch("sha256:[a-f0-9]{64}", digest) or base["image"].endswith(digest):
+    if origin != base["env"]["HTA_CORS_ORIGINS"] or not re.fullmatch(
+            r"https://[a-z0-9-]+(?:[.][a-z0-9-]+)+", origin):
+        raise ValueError("Use the reviewed frontend origin in the template")
+    if not re.fullmatch("sha256:[a-f0-9]{64}", digest) or base["image"] != "ghcr.io/rags4/hta-api@" + digest:
         raise ValueError("Supply the verified new Phase C image digest")
     if not all(x.strip() for x in (dc, volume, gpu)) or mode not in ("auto", "preloaded"):
         raise ValueError("Missing placement or invalid model mode")

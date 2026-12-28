@@ -77,12 +77,10 @@ and redeploy. Never place Runpod or registry credentials in VITE variables.
 ## Phase C handoff
 
 The local template.v2.json is a draft for Runpod REST v2 CreateTemplateRequest.
-It pins the Phase B image by digest, disables SSH and Jupyter and requests no
-public ports. It does not contain hosted credentials. The Phase B image lacks
-the newer DeepSeek non-thinking setting. Rebuild and revalidate before using
-that setting in a hosted-chat container. The template uses local Qwen by default.
+It pins the verified Phase C image, disables SSH and Jupyter and requests no
+public ports. Local Qwen needs no hosted API key.
 
-1. Replace the placeholder CORS origin with the exact HTTPS frontend origin.
+1. Confirm the CORS origin matches https://hta-theta.vercel.app.
 2. Before any paid operation, compare current prices and availability for a
    single NVIDIA GPU with 24 GB VRAM, 40 GB container disk and a proposed
    20 GB network volume. These are starting estimates, not reservations.
@@ -113,15 +111,15 @@ DeepSeek Flash for this provider. No automatic retry or top-up is performed.
 ### P08 and P09 private pilot
 
 1. Rebuild the Linux image with the updated workflow and verify the GHCR digest.
-   The digest in template.v2.json predates authentication. Never expose that image.
+   For future releases update the template pin only after verification.
 2. Confirm live GPU stock and hourly cost, storage price and shutdown plan before
    provisioning. Choose one exact GPU and a network volume in the same data center.
-   Configure RUNPOD_SECRET_HTA_ACCESS_TOKEN as a Pod secret using 32 random bytes
+   Create the Runpod secret HTA_ACCESS_TOKEN referenced by {{ RUNPOD_SECRET_HTA_ACCESS_TOKEN }} using 32 random bytes
    encoded as unpadded base64url. Keep this independent of provider credentials.
 3. Render the REST v2 Pod body locally with the following command. It does not
    submit the body. Review the image provenance and mount before any paid create.
 
-       python deploy/runpod/plan.py --origin https://YOUR-HOST --digest sha256:NEW_DIGEST --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
+       python deploy/runpod/plan.py --origin https://hta-theta.vercel.app --digest sha256:eed634a45faba74fba167d8774468d954274d93bfce9a36f6b85e6a5f38d6644 --dc DC_ID --volume VOLUME_ID --gpu "EXACT GPU ID"
 
    Replace the origin with the lowercase production origin without a trailing slash.
    The only exposed port is 8010/http. Use auto for initial download to /workspace/ollama,
@@ -139,3 +137,19 @@ DeepSeek Flash for this provider. No automatic retry or top-up is performed.
    Rotate the secret and restart to revoke access. For a public rollout replace
    shared access with individual identities and enforce upstream abuse limits.
    To restore catalogue mode remove both Vite settings and redeploy.
+
+### P10 rotation and monitoring
+
+The planner requires the exact reviewed origin and image pin. Update the template
+and its checks together when migrating domains. Keep deploy/runpod/.env local.
+Discard stale browser forms after rotation. When funding is approved, create
+HTA_ACCESS_TOKEN in Runpod using only the new value. Replacing the local file
+does not revoke credentials already configured in a running service.
+
+healthcheck.py is a standalone probe. Mount it read-only inside the API container
+and run python /path/to/healthcheck.py with the same environment as the API.
+It contacts only loopback and prints a status and elapsed milliseconds. Exit 1
+means investigate authentication, model availability, strict grounding or index
+integrity. Run at most once per minute to conserve the shared pilot quota.
+No external monitoring service or scheduler is enabled. The probe is separate
+from the pinned image. It does not test generation or GPU residency.
