@@ -175,6 +175,8 @@ class Answerer:
                 delta = _extract_content(chunk)
                 if delta:
                     yield delta
+        except RagUnavailable:
+            raise
         except Exception as exc:  # connection dropped mid-generation
             raise _translate_chat_error(exc, self._settings) from exc
 

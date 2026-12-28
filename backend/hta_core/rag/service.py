@@ -22,6 +22,7 @@ from typing import Any, Iterator
 from ..config import Settings, load_settings
 from ..errors import InvalidQuestionError, QuestionTooLongError
 from .answerer import Answerer
+from .hosted import HostedAnswerer
 from .embedder import OllamaEmbedder
 from .localized import localized_reply, resolve
 from .grounding import WITHHELD_ANSWER_TEXT, validate_grounding
@@ -107,7 +108,7 @@ class RagService:
 
         index_store = store or IndexStore.load(resolved)
         embedder_impl = embedder or OllamaEmbedder(resolved)
-        answerer_impl = answerer or Answerer(resolved)
+        answerer_impl = answerer or (HostedAnswerer(resolved) if resolved.llm_provider == "openai" else Answerer(resolved))
 
         retriever = Retriever(
             index_store,

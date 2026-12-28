@@ -3,6 +3,58 @@
 Vercel imports only ui as a Vite project. Omit VITE_HTA_API_URL for catalogue mode.
 The public frontend contains no API credentials.
 
+## Backend implementation order
+
+The same FastAPI endpoints should serve both paths. Keep the Vercel UI independent
+of inference credentials. Phase A supports Ollama chat by default and opt-in OpenAI-compatible chat.
+Both use private Ollama for BGE-M3 embeddings. No hosted requests are needed for CI.
+
+### Phase A checks
+
+From backend, with local Ollama running and OLLAMA_MODELS pointing to its store,
+run python -m tools.inventory_phase_a. The ignored reports/phase-a-inventory.json
+contains local paths, sizes, SHA-256 hashes, package versions and model digests.
+Run python -m unittest tools.verify_providers tools.verify_p0 tools.verify_rerank
+and the tools.verify_api and tools.verify_stream modules for regressions.
+
+To opt into hosted chat, set HTA_LLM_PROVIDER=openai, HTA_CHAT_MODEL to the
+provider model ID, HTA_LLM_BASE_URL to its HTTPS API base including the version
+(e.g. https://example.invalid/v1) and HTA_LLM_API_KEY in server secrets.
+The adapter appends /chat/completions and expects max_tokens and SSE with [DONE].
+Only enable this for an approved provider. Questions and selected passages
+leave the backend during generation. Health reports configuration only for hosted
+chat. It does not authenticate or spend credits. Keep HTA_WARMUP=false.
+HTA_MODEL_LOAD_MODE=preloaded prevents automatic pulls in container startup.
+Hosted mode skips the Qwen check and download. Local development defaults remain.
+
+
+| Priority | Work | Acceptance check |
+| --- | --- | --- |
+| 1 | Inventory model tags, digests, FAISS mapping, index, GeoJSON and POI files. Record checksums and expected embedding dimensions. | Fail on missing files, mismatched row counts or incompatible embeddings. |
+| 2 | Establish a local API baseline using Ollama and the existing FastAPI service. | Verify model discovery, 1,024-dimensional BGE-M3 embeddings, retrieval, Qwen chat, SSE and citations. |
+| 3 | Separate chat and embedding settings. Add hosted chat alongside local Ollama. Skip local chat downloads and probes in hosted mode. | Test credentials, failures, streaming and timeouts with mock responses. Keep BGE-M3 compatible with the original index. |
+| 4 | Build Linux amd64 in GitHub Actions after checking included usage. Test startup with small fixtures, real data loading, health and retrieval. | No live provider keys or full weight downloads in CI. Passing CPU checks do not certify GPU execution. |
+| 5 | Publish the tested image to GHCR after approval. | Record the immutable image digest and verify a clean pull. |
+| 6 | Test hosted inference if desired and authorized. FastAPI, embeddings and FAISS still need a host. | Verify exact model availability, privacy, limits, price, citations and streaming against the baseline. |
+| 7 | Prepare the GPU template, select storage and define the weight source before renting. | Document GPU fit, disk capacity, cold-start time, hourly and persistent costs and teardown. Obtain spending approval before provisioning. |
+| 8 | On an approved Pod, attach storage at creation, stage or fetch models and verify the artifacts. | Run real inference, inspect ollama ps for GPU residency, restart and verify reuse without downloads. |
+| 9 | Compare both paths, protect the API, then connect Vercel. | Check factual answers, retrieval, SSE, p50/p95 latency, cost, auth, rate limits, CORS, HTTPS and rollback. |
+
+### Weight and data handling
+
+- Current startup checks each tag with ollama show and pulls missing models.
+  It reuses a complete Ollama store under /workspace/ollama. A tag lookup alone
+  does not prove the expected digest or that weights are resident in VRAM.
+- For a preloaded store, preserve manifests and blobs. For compatible GGUF files,
+  import with a Modelfile and ollama create before the startup checks. Use
+  HTA_MODEL_LOAD_MODE=preloaded to fail if required models are missing.
+- Keep the current FAISS index and mapping together with their embedding model
+  version. A different embedding model can require reindexing even at the same
+  dimension. GeoJSON and OSM data stay on CPU/storage. The optional ONNX
+  reranker is a separate artifact and is currently excluded.
+- A hosted chat API does not supply HTA retrieval. Keep embeddings local or use
+  a separately validated compatible service. Never send secrets to the browser.
+
 ## Runpod preparation
 
 From the repository root build a Linux amd64 image with Docker BuildKit.

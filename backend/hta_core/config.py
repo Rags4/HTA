@@ -10,7 +10,8 @@ validates their paths, and nothing in the backend writes to them.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, replace, field
+from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Mapping
 
@@ -81,6 +82,9 @@ class Settings:
     ollama_host: str = "http://127.0.0.1:11434"
     embed_model: str = "bge-m3"
     chat_model: str = "qwen3:8b"
+    llm_provider: str = "ollama"
+    hosted_url: str = ""
+    hosted_key: str = field(default="", repr=False)
     embedding_dim: int = 1024
     default_top_k: int = 5
     # --- Stage 5: dual response modes + grounding -------------------------
@@ -156,6 +160,13 @@ class Settings:
             raise ConfigurationError(f"{DIM_ENV} must be positive, got {self.embedding_dim}.")
         if self.default_top_k <= 0:
             raise ConfigurationError(f"{TOP_K_ENV} must be positive, got {self.default_top_k}.")
+        if self.llm_provider not in {"ollama", "openai"}:
+            raise ConfigurationError("HTA_LLM_PROVIDER must be ollama or openai.")
+        if self.llm_provider == "openai":
+            url = urlsplit(self.hosted_url)
+            if (url.scheme != "https" or not url.hostname or url.username is not None
+                    or url.query or url.fragment or not self.hosted_key.strip()):
+                raise ConfigurationError("Hosted chat needs an HTTPS HTA_LLM_BASE_URL and HTA_LLM_API_KEY.")
         if not self.chat_model.strip():
             raise ConfigurationError(f"{CHAT_ENV} must not be empty.")
         if not self.embed_model.strip():
@@ -199,6 +210,7 @@ class Settings:
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     """Build Settings from the process environment (or an explicit mapping)."""
     source = os.environ if env is None else env
+    provider = source.get("HTA_LLM_PROVIDER", "ollama").strip().lower()
     root = project_root()
 
     raw_dir = (source.get(RAG_DIR_ENV) or "").strip()
@@ -234,7 +246,10 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         osm_pois_path=pois_path,
         ollama_host=(source.get(HOST_ENV) or "http://127.0.0.1:11434").strip().rstrip("/"),
         embed_model=(source.get(EMBED_ENV) or "bge-m3").strip(),
-        chat_model=(source.get(CHAT_ENV) or "qwen3:8b").strip(),
+        llm_provider=provider,
+        hosted_url=source.get("HTA_LLM_BASE_URL", "").strip().rstrip("/"),
+        hosted_key=source.get("HTA_LLM_API_KEY", "").strip(),
+        chat_model=(source.get(CHAT_ENV) or ("qwen3:8b" if provider == "ollama" else "")).strip(),
         embedding_dim=_as_int(source.get(DIM_ENV), 1024, DIM_ENV),
         default_top_k=_as_int(source.get(TOP_K_ENV), 5, TOP_K_ENV),
         max_question_chars=_as_int(source.get(MAX_QUESTION_ENV), 2000, MAX_QUESTION_ENV),

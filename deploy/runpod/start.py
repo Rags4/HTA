@@ -9,6 +9,17 @@ if not os.environ.get("HTA_CORS_ORIGINS", "").startswith("https://"):
     raise SystemExit("Set HTA_CORS_ORIGINS to the HTTPS frontend origin before startup.")
 
 
+from hta_core.config import load_settings
+
+settings = load_settings().validate()
+models = [settings.embed_model]
+if settings.llm_provider == "ollama":
+    models.append(settings.chat_model)
+load_mode = os.getenv("HTA_MODEL_LOAD_MODE", "auto")
+if load_mode not in {"auto", "preloaded"}:
+    raise SystemExit("Invalid HTA_MODEL_LOAD_MODE")
+
+
 def stop(*_):
     raise SystemExit(0)
 
@@ -27,9 +38,10 @@ try:
             time.sleep(1)
     else:
         raise SystemExit("Ollama startup timed out")
-    for key in ("HTA_EMBED_MODEL", "HTA_CHAT_MODEL"):
-        model = os.environ[key]
+    for model in models:
         if subprocess.run(["ollama", "show", model], stdout=subprocess.DEVNULL).returncode:
+            if load_mode == "preloaded":
+                raise SystemExit(f"Preloaded model missing: {model}")
             subprocess.run(["ollama", "pull", model], check=True)
     api = subprocess.Popen(["python", "-m", "hta_api"])
     while api.poll() is None and daemon.poll() is None:
