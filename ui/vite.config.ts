@@ -21,7 +21,11 @@ export default defineConfig({
     name: "hta-public-env-guard",
     config(_, {mode}) {
       const vars = loadEnv(mode, process.cwd(), "VITE_");
-      if (Object.keys(vars).some(k => vars[k] && /(?:SECRET|TOKEN|API_KEY|CUSTOMERS|PASSWORD|LLM_KEY)/i.test(k)))
+      if (vars.VITE_HTA_FIREBASE_AUTH === "true" && !vars.VITE_FIREBASE_WEB_API_KEY)
+        throw Error("Firebase sign-in requires the HTA Web configuration");
+      if (Object.keys(vars).some(k => vars[k] &&
+        !(k === "VITE_FIREBASE_WEB_API_KEY" && /^AIza[\w-]{35}$/.test(vars[k])) &&
+        /(?:PRIVATE_KEY|CLIENT_EMAIL|SERVICE_ACCOUNT|SECRET|TOKEN|API_KEY|CUSTOMERS|PASSWORD|LLM_KEY)/i.test(k)))
         throw Error("Remove credentials from public Vite variables");
     },
   }, {

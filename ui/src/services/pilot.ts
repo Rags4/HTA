@@ -1,14 +1,16 @@
 const origin = (import.meta.env.VITE_HTA_API_URL ?? "").replace(/\/+$/, "");
-export const hybridAssistant = import.meta.env.VITE_HTA_HYBRID === "true";
+export const firebaseLogin = import.meta.env.VITE_HTA_FIREBASE_AUTH === "true";
+export const hybridAssistant = firebaseLogin || import.meta.env.VITE_HTA_HYBRID === "true";
 const directPilot = import.meta.env.VITE_HTA_PRIVATE_API === "true";
 export const privatePilot = hybridAssistant || directPilot;
 let token = "";
 
-export function backendFetch(url: string, init: RequestInit) {
+export async function backendFetch(url: string, init: RequestInit) {
   if (hybridAssistant && /^\/api\/v1\/assistant\/(access|query|stream)$/.test(url)) {
-    if (!token) throw Error("Pilot access required");
+    const bearer = firebaseLogin ? await (await import("./firebaseAuth")).auth.currentUser?.getIdToken() : token;
+    if (!bearer) throw Error("Sign-in required");
     const headers = new Headers(init.headers);
-    headers.set("Authorization", "Bearer " + token);
+    headers.set("Authorization", "Bearer " + bearer);
     return fetch(url, { ...init, headers, redirect:"error", credentials:"omit", mode:"same-origin" });
   }
   if (hybridAssistant && directPilot) throw Error("Separate pilot destinations are disabled");

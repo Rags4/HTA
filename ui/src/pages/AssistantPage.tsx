@@ -1,4 +1,4 @@
-import { hybridAssistant } from "@/services/pilot";
+import { firebaseLogin, hybridAssistant } from "@/services/pilot";
 import { heritageFollowup } from "@/services/heritageFollowup";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
@@ -363,7 +363,8 @@ function AnswerText({
 export default function AssistantPage() {
   const { language, voiceReplies, setVoiceReplies, itineraries } = useAppState();
 
-  const [chatLanguage, setChatLanguage] = useState(language);
+  const [conversationOverride, setChatLanguage] = useState<string>();
+  const chatLanguage = conversationOverride ?? language;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -484,8 +485,9 @@ export default function AssistantPage() {
     const fallback = (reason = "") => {
       if (!hybridAssistant) return patch(() => localReply(assistantId, question, mode, locale));
       const code = reason.split(":")[0];
-      if (["rate_limited","daily_limit","access_unavailable"].includes(code)) {
-        const text = code === "daily_limit" ? "Daily AI limit reached. Try Passages only or return after midnight UTC."
+      if (["rate_limited","daily_limit","global_limit","budget_limit","access_unavailable"].includes(code)) {
+        const text = code === "budget_limit" || code === "global_limit" ? "AI usage is limited for this service. Try Passages only."
+          : code === "daily_limit" ? "Daily AI limit reached. Try Passages only or return after midnight UTC."
           : code === "rate_limited" ? "Too many requests. Wait a minute and try again."
           : "Access checks are temporarily unavailable. Please retry later.";
         return patch(() => ({id:assistantId, role:"assistant", mode, question, error:true, text, retryLanguage:locale}));
@@ -769,7 +771,7 @@ export default function AssistantPage() {
             <Badge tone="gold" icon="spark">
               Ask the assistant
             </Badge>
-            {hybridAssistant && <button className="text-sm underline" onClick={() => window.location.reload()}>Sign out</button>}
+            {hybridAssistant && !firebaseLogin && <button className="text-sm underline" onClick={() => window.location.reload()}>Sign out</button>}
             <Badge tone={hybridAssistant ? "neutral" : health?.status === "ok" ? "verified" : "demo"} icon={health?.status === "ok" ? "check" : "info"}>
               {hybridAssistant ? "Hybrid assistant" : ragConnected
                 ? health

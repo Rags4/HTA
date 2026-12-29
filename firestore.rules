@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider in ['password', 'google.com'];
+    }
+    function fields(keys) {
+      return request.resource.data.keys().hasOnly(keys)
+        && request.resource.data.keys().hasAll(keys);
+    }
+    function text(value, limit) {
+      return value is string && value.size() > 0 && value.size() <= limit;
+    }
+    match /users/{uid} {
+      allow get, delete: if owner(uid);
+      allow create, update: if owner(uid) && fields(['displayName', 'updatedAt'])
+        && text(request.resource.data.displayName, 80)
+        && request.resource.data.updatedAt == request.time;
+
+      match /preferences/default {
+        allow get, delete: if owner(uid);
+        allow create, update: if owner(uid) && fields(['language', 'textScale', 'voiceReplies'])
+          && text(request.resource.data.language, 8)
+          && request.resource.data.textScale is number
+          && request.resource.data.textScale >= 0.75 && request.resource.data.textScale <= 2
+          && request.resource.data.voiceReplies is bool;
+      }
+      match /savedPlaces/{site} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid) && site.matches('[A-Za-z0-9_-]{1,128}')
+          && fields(['savedAt']) && request.resource.data.savedAt == request.time;
+      }
+      match /itineraries/{plan} {
+        function validPlan(d) {
+          return fields(['destination', 'startDate', 'days', 'preferences', 'siteIds', 'createdAt', 'travelParty'])
+            && text(d.destination, 160) && text(d.startDate, 32)
+            && d.days is int && d.days >= 1 && d.days <= 31
+            && d.preferences is list && d.preferences.size() <= 32
+            && d.siteIds is list && d.siteIds.size() <= 128
+            && text(d.travelParty, 64) && d.createdAt is timestamp;
+        }
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid) && validPlan(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if owner(uid) && validPlan(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+      match /conversations/{chat} {
+        allow read: if owner(uid);
+        match /messages/{message} {
+          allow read: if owner(uid);
+        }
+      }
+    }
+    match /{other=**} {
+      allow read, write: if false;
+    }
+  }
+}

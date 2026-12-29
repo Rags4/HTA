@@ -5,7 +5,8 @@
  * localStorage must never break the UI.
  */
 
-const KEY = "hta.v1";
+export let storageKey = "hta.v1";
+export function scopeStorage(uid:string) { storageKey = "hta.v1." + encodeURIComponent(uid); }
 
 export interface PersistedState {
   favourites: string[];
@@ -39,7 +40,7 @@ export const storageAvailable = available();
 export function loadState(): PersistedState {
   if (!storageAvailable) return { ...DEFAULT_STATE };
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return { ...DEFAULT_STATE };
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     return {
@@ -56,7 +57,7 @@ export function loadState(): PersistedState {
 export function saveState(state: PersistedState): void {
   if (!storageAvailable) return;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(state));
+    window.localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
     /* quota or privacy mode — the in-memory state still works */
   }

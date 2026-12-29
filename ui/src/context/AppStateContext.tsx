@@ -1,3 +1,4 @@
+import type { PreferenceSync } from "../services/customerRecords";
 import {
   createContext,
   useCallback,
@@ -10,7 +11,7 @@ import {
 } from "react";
 import { detectLanguage } from "@/i18n/languages";
 import { translate, type TranslationKey } from "@/i18n/translations";
-import { loadState, saveState, storageAvailable, type PersistedState } from "@/services/storage";
+import { storageKey, loadState, saveState, storageAvailable, type PersistedState } from "@/services/storage";
 import type { SavedItinerary } from "@/types/heritage";
 
 interface AppStateValue {
@@ -40,13 +41,15 @@ const AppStateContext = createContext<AppStateValue | null>(null);
 
 function readInitial(): PersistedState {
   const stored = loadState();
-  const hasStoredLanguage = Boolean(window.localStorage?.getItem("hta.v1"));
+  const hasStoredLanguage = storageAvailable && Boolean(window.localStorage?.getItem(storageKey));
   return { ...stored, language: hasStoredLanguage ? stored.language : detectLanguage() };
 }
 
-export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PersistedState>(readInitial);
-  const hydrated = useRef(false);
+export function AppStateProvider({ children, sync }: { children: ReactNode; sync?: PreferenceSync }) {
+  const [local, setState] = useState<PersistedState>(readInitial);
+  const change = sync?.change;
+  const state = useMemo(() => sync ? { ...local, ...sync.values } : local, [local, sync?.values]);
+  const hydrated = useRef(Boolean(sync));
 
   // Persist after the first paint so the initial read is not immediately rewritten.
   useEffect(() => {
@@ -61,11 +64,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = state.language;
     document.documentElement.style.setProperty("--text-scale", String(state.textScale));
+    return () => { document.documentElement.style.removeProperty("--text-scale"); };
   }, [state.language, state.textScale]);
 
   const setLanguage = useCallback((code: string) => {
-    setState((prev) => ({ ...prev, language: code }));
-  }, []);
+    if (change) change({ language: code });
+    else setState((prev) => ({ ...prev, language: code }));
+  }, [change]);
 
   const toggleFavourite = useCallback((id: string) => {
     setState((prev) => ({
@@ -95,12 +100,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setTextScale = useCallback((value: number) => {
-    setState((prev) => ({ ...prev, textScale: value }));
-  }, []);
+    if (change) change({ textScale: value });
+    else setState((prev) => ({ ...prev, textScale: value }));
+  }, [change]);
 
   const setVoiceReplies = useCallback((value: boolean) => {
-    setState((prev) => ({ ...prev, voiceReplies: value }));
-  }, []);
+    if (change) change({ voiceReplies: value });
+    else setState((prev) => ({ ...prev, voiceReplies: value }));
+  }, [change]);
 
   const t = useCallback((key: TranslationKey) => translate(state.language, key), [state.language]);
 

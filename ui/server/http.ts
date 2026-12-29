@@ -1,3 +1,5 @@
+import { firestoreQuota, type Reserve } from "./firestoreQuota.ts";
+import { firebaseMode, verifyIdentity } from "./firebaseIdentity.ts";
 import { checkCustomer, protectedRuntime } from "./security.ts";
 import { deepSeek } from "./deepseek.ts";
 import { createAssistantRouter } from "./catalogue.ts";
@@ -63,13 +65,19 @@ export function pilotAllowed(req:Request, env:Env) {
   } catch { return false; }
 }
 
-export function makeAssistant(env:Env, send:typeof fetch = fetch, hosted?:Adapters["hosted"]) {
+export function makeAssistant(env:Env, send:typeof fetch = fetch, hosted?:Adapters["hosted"], identity = verifyIdentity, reserve:Reserve = firestoreQuota(env)) {
   const primary = fastApi(send);
   let router: ReturnType<typeof createAssistantRouter> | undefined;
   return async (req:Request, stream:boolean) => {
     const start = Date.now();
     if (req.method !== "POST") return fail(405,"method");
-    if (protectedRuntime(env)) {
+    const firebase = firebaseMode(env);
+    const user = firebase ? await identity(req) : null;
+    if (firebase) {
+      if (!user) return fail(401,"unauthorized");
+      const denied = await reserve("request",user.uid);
+      if (denied) return denied;
+    } else if (protectedRuntime(env)) {
       const rejected = await checkCustomer(req,env,send,"request");
       if (rejected) return rejected;
     } else {
@@ -94,14 +102,28 @@ export function makeAssistant(env:Env, send:typeof fetch = fetch, hosted?:Adapte
         typeof language !== "string" || !/^[a-z]{2,3}(-[a-z]{2,4})?$/i.test(language) ||
         !["ai","retrieval"].includes(mode) || !["short","detailed"].includes(detail) ||
         !Number.isInteger(top_k) || top_k < 1 || top_k > 10) return fail(400,"invalid_input");
-    if (mode === "ai" && protectedRuntime(env)) {
+    if (firebase && mode === "ai" && (env.HTA_HOSTED_ENABLED !== "true" || !env.HTA_LLM_API_KEY?.trim()))
+      return fail(403,"access_denied");
+    if (!firebase && mode === "ai" && protectedRuntime(env)) {
       const rejected = await checkCustomer(req,env,send,"ai");
       if (rejected) return rejected;
     }
     const data = { question:question.trim(), language, mode, detail, top_k };
     try {
-      router ??= createAssistantRouter(env, {local:primary, runpod:primary, hosted:hosted ?? deepSeek(env, send)});
-      const result = await router.route(data, AbortSignal.any([req.signal, AbortSignal.timeout(45000)]));
+      let refusal:Response | null = null;
+      // Keep the identity and reservation callback scoped to this request.
+      const active = user ? createAssistantRouter({
+        ...env, HTA_LOCAL_ENABLED:"false", HTA_RUNPOD_ENABLED:"false", HTA_PROVIDER_ORDER:"hosted",
+      },{hosted:{
+        ...deepSeek(env,send),
+        async authorize({signal}) {
+          signal.throwIfAborted();
+          refusal = await reserve("ai",user.uid);
+          return !refusal;
+        },
+      }}) : (router ??= createAssistantRouter(env,{local:primary,runpod:primary,hosted:hosted ?? deepSeek(env,send)}));
+      const result = await active.route(data, AbortSignal.any([req.signal, AbortSignal.timeout(45000)]));
+      if (refusal) return refusal;
       if (result.status === "access_denied") return fail(403,result.status);
       if (result.status === "withheld" || result.status === "insufficient_evidence")
         return fail(422,result.status,"Insufficient verified heritage evidence. Try a specific site name.");
