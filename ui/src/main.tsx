@@ -20,12 +20,12 @@ function PilotGate({ children }: { children: ReactNode }) {
       await unlock(input.value);
       setReady(true);
     } catch {
-      setError("Check the pilot token and backend availability.");
+      setError("Check your access code or wait a minute and retry.");
     } finally {
       setBusy(false);
     }
   }}>
-    <label htmlFor="pilot">HTA private pilot access token</label>
+    <label htmlFor="pilot">HTA customer access code</label>
     <input className="rounded border p-3" id="pilot" type="password" required autoComplete="off" />
     <button className="rounded bg-teal-800 p-3 text-white" disabled={busy}>
       {busy ? "Connecting..." : "Connect"}

@@ -1,4 +1,4 @@
-import { backendFetch } from "./pilot";
+import { backendFetch, hybridAssistant } from "./pilot";
 /**
  * HTA integration seam.
  *
@@ -14,7 +14,8 @@ import { backendFetch } from "./pilot";
  *   ui/.env.local
  *   VITE_HTA_API_URL=http://127.0.0.1:8010
  *
- * When the variable is absent the app stays in demo mode: answers come from the
+ * VITE_HTA_HYBRID=true routes assistant calls through the same-origin pilot gateway.
+ * Otherwise when the variable is absent the app stays in demo mode: answers come from the
  * bundled catalogue and are labelled as such, never invented.
  */
 
@@ -44,7 +45,7 @@ export const integrationConfig: IntegrationConfig = {
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Swap in the project CARTO basemap or a vector style here once a key is provisioned.',
   // Only offered when a backend origin is configured; otherwise every call
   // would be a relative request to the static host and always fail.
-  ragEndpoint: API_BASE_URL ? "/v1/assistant/query" : null,
+  ragEndpoint: hybridAssistant ? "/api/v1/assistant/query" : API_BASE_URL ? "/v1/assistant/query" : null,
   realtimeEndpoint: null,
   voiceEndpoint: null,
 };
@@ -71,6 +72,7 @@ export type AssistantMode = "ai" | "retrieval";
 export type DetailLevel = "short" | "detailed";
 
 export interface RagSource {
+  sourceUrl?: string;
   rank: number;
   chunkId: string;
   unescoId: string | null;
@@ -129,6 +131,7 @@ const EMPTY_REPLY: AssistantReply = {
  * ------------------------------------------------------------------ */
 
 interface WireSource {
+  source_url?: string;
   rank: number;
   chunk_id: string;
   unesco_id: string | null;
@@ -186,6 +189,7 @@ function mapSource(source: WireSource): RagSource {
   return {
     rank: source.rank,
     chunkId: source.chunk_id,
+    sourceUrl: source.source_url,
     unescoId: source.unesco_id,
     siteName: source.site_name,
     country: source.country,
@@ -200,12 +204,18 @@ function mapSource(source: WireSource): RagSource {
  * UNESCO World Heritage Centre reference for a property id.
  * Every corpus record carries one, so citations always resolve to a real page.
  */
+export function heritageUrl(source: RagSource) {
+  if (source.sourceUrl && /^https:\/\/(whc|ich|data)\.unesco\.org\//i.test(source.sourceUrl)) return source.sourceUrl;
+  return source.unescoId && /^\d+$/.test(source.unescoId) ? "https://whc.unesco.org/en/list/" + source.unescoId + "/" : null;
+}
+
 function citationFor(source: RagSource): Citation | null {
-  if (!source.unescoId) return null;
+  const url = heritageUrl(source);
+  if (!url) return null;
   const site = source.siteName ?? `UNESCO property ${source.unescoId}`;
   return {
     label: `Source ${source.rank} · ${site}`,
-    url: `https://whc.unesco.org/en/list/${source.unescoId}/`,
+    url,
   };
 }
 
@@ -246,7 +256,7 @@ export async function askAssistant(
   };
 
   try {
-    const response = await backendFetch(`${integrationConfig.apiBaseUrl}${endpoint}`, {
+    const response = await backendFetch(`${hybridAssistant ? "" : integrationConfig.apiBaseUrl}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
@@ -395,7 +405,7 @@ export async function askAssistantStream(
 
   let response: Response;
   try {
-    response = await backendFetch(`${integrationConfig.apiBaseUrl}${streamPath}`, {
+    response = await backendFetch(`${hybridAssistant ? "" : integrationConfig.apiBaseUrl}${streamPath}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({
@@ -433,6 +443,7 @@ export async function askAssistantStream(
 
   if (!response.body) {
     // No readable stream (very old browser or a buffering proxy): degrade.
+    if (hybridAssistant) return { ...EMPTY_REPLY, origin:"error", mode, detail:"stream_error: missing body" };
     return askAssistant(question, language, options);
   }
 

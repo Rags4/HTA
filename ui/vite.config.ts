@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { CATEGORY_LABELS, catalogueStats, featuredSites, getSite, nearbySites, sitesInClass }
@@ -18,6 +18,13 @@ const home = {
 // HTA frontend. The dev server is intentionally bound to localhost only.
 export default defineConfig({
   plugins: [react(), {
+    name: "hta-public-env-guard",
+    config(_, {mode}) {
+      const vars = loadEnv(mode, process.cwd(), "VITE_");
+      if (Object.keys(vars).some(k => vars[k] && /(?:SECRET|TOKEN|API_KEY|CUSTOMERS|PASSWORD|LLM_KEY)/i.test(k)))
+        throw Error("Remove credentials from public Vite variables");
+    },
+  }, {
     name: "hta-home",
     resolveId(id) {
       if (id === "virtual:hta-home") return "\0" + id;

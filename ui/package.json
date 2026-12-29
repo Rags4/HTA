@@ -9,6 +9,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:providers": "node --experimental-strip-types --test tools/verify-providers.mjs",
+    "test:hosted": "node --experimental-strip-types --test tools/verify-hosted.mjs",
+    "test:security": "node --experimental-strip-types --test tools/verify-security.mjs",
+    "test:hybrid": "node --experimental-strip-types --test tools/verify-hybrid.mjs",
+    "test:api": "node --experimental-strip-types --test tools/verify-api.mjs",
+    "test:catalogue": "node --experimental-strip-types --test tools/verify-catalogue.mjs",
     "data:extract": "python tools/extract_unesco.py"
   },
   "dependencies": {

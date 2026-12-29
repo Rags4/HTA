@@ -1,3 +1,4 @@
+import { hybridAssistant } from "@/services/pilot";
 import { heritageFollowup } from "@/services/heritageFollowup";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
@@ -11,7 +12,7 @@ import { languages } from "@/i18n/languages";
 import { travelRequest, type TravelResult } from "@/services/travelAssistant";
 import { reviewSavedPlan, savedPlanQuestion, selectPassage, suggestGeneration, type Passage } from "@/services/heritagePassages";
 import { findGuide, type VisitorGuide } from "@/services/visitorGuides";
-import { askAssistantStream, detectVoiceSupport, integrationStatus, probeRag } from "@/services/apiClient";
+import { heritageUrl, askAssistantStream, detectVoiceSupport, integrationStatus, probeRag } from "@/services/apiClient";
 import type { AssistantMode, GroundingReport, RagHealth, RagSource } from "@/services/apiClient";
 import {
   allSites,
@@ -317,9 +318,7 @@ function matchedTerms(question: string | undefined, text: string): string[] {
   return found;
 }
 
-function unescoUrl(source: RagSource): string | null {
-  return source.unescoId ? `https://whc.unesco.org/en/list/${source.unescoId}/` : null;
-}
+const unescoUrl = heritageUrl;
 
 /** Answer text with `[Source N]` tokens turned into buttons that jump to the card. */
 function AnswerText({
@@ -394,7 +393,7 @@ export default function AssistantPage() {
 
   // Refresh readiness after outages without overlapping probes.
   useEffect(() => {
-    if (status.rag !== "ready") return;
+    if (hybridAssistant || status.rag !== "ready") return;
     let timer: number;
     let controller: AbortController;
     let cancelled = false;
@@ -482,7 +481,26 @@ export default function AssistantPage() {
   const sendStreaming = async (question: string, assistantId: string, mode: AssistantMode, locale: string) => {
     const patch = (updater: (m: ChatMessage) => ChatMessage) =>
       setMessages((prev) => prev.map((m) => (m.id === assistantId ? updater(m) : m)));
-    const fallback = () => patch(() => localReply(assistantId, question, mode, locale));
+    const fallback = (reason = "") => {
+      if (!hybridAssistant) return patch(() => localReply(assistantId, question, mode, locale));
+      const code = reason.split(":")[0];
+      if (["rate_limited","daily_limit","access_unavailable"].includes(code)) {
+        const text = code === "daily_limit" ? "Daily AI limit reached. Try Passages only or return after midnight UTC."
+          : code === "rate_limited" ? "Too many requests. Wait a minute and try again."
+          : "Access checks are temporarily unavailable. Please retry later.";
+        return patch(() => ({id:assistantId, role:"assistant", mode, question, error:true, text, retryLanguage:locale}));
+      }
+      const denied = ["unauthorized","http_401","http_403"].includes(code);
+      const insufficient = ["insufficient_evidence","withheld"].includes(code);
+      if (mode === "retrieval" && !denied && !insufficient)
+        return patch(() => localReply(assistantId, question, mode, locale));
+      const text = denied ? "Your access has expired. Reload and sign in again."
+        : insufficient ? "I couldn't verify an answer. Try the full heritage site name or choose Passages only."
+        : code === "access_denied" ? "AI access is limited. Try Passages only or contact support."
+        : "Generated answers are unavailable. Try Passages only, retry later or contact support.";
+      patch(() => ({ id:assistantId, role:"assistant", mode, question, error:true, text,
+        retryLanguage:denied || insufficient ? undefined : locale }));
+    };
 
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -494,7 +512,7 @@ export default function AssistantPage() {
       timer = window.setTimeout(() => {
         timedOut = true;
         controller.abort();
-      }, 45000);
+      }, hybridAssistant ? 55000 : 45000);
     };
     resetTimeout();
 
@@ -527,15 +545,22 @@ export default function AssistantPage() {
       }
 
       if (reply.origin === "error") {
-        if (/^(?:invalid_|question_too_long|http_4(?:00|22))/.test(reply.detail ?? "")) {
+        if (/^(?:too_large|http_413|invalid_|question_too_long|http_4(?:00|22))/.test(reply.detail ?? "")) {
           patch((m) => ({ ...m, streaming: false, error: true, text: "Please shorten or rephrase your question." }));
         } else {
-          fallback();
+          fallback(reply.detail);
         }
         return;
       }
 
       if (reply.origin === "retrieval") {
+        if (hybridAssistant && reply.sources.length) {
+          const first = reply.sources[0];
+          const text = first.text + " [" + first.rank + "]";
+          patch(m => ({ ...m, streaming:false, text, sources:reply.sources, citations:reply.citations }));
+          playReply(first.text, "en");
+          return;
+        }
         const passage = selectPassage(question, reply.sources);
         patch((m) => ({ ...m, streaming: false, passage, text: passage.text }));
         playReply(passage.text, "en");
@@ -553,7 +578,7 @@ export default function AssistantPage() {
         latencyMs: reply.latencyMs,
       }));
 
-      playReply(spoken, locale);
+      playReply(spoken, reply.grounding?.status === "extractive" ? "en" : locale);
     } catch {
       if (!controller.signal.aborted || timedOut) fallback();
       else patch((m) => ({ ...m, streaming: false, text: "Generation stopped." }));
@@ -586,7 +611,7 @@ export default function AssistantPage() {
     const saved = savedPlanQuestion(question);
     const guide = mode === "ai" ? findGuide(question, locale) : undefined;
     const travel = !saved && !guide && travelRequest(question, locale, mode === "retrieval");
-    const offline = !ragConnected || (!retry && (health === null || health?.embedAvailable === false));
+    const offline = !ragConnected || (!hybridAssistant && !retry && (health === null || health?.embedAvailable === false));
     const redirect = saved && mode === "retrieval" ? suggestGeneration(question) : undefined;
     const message: ChatMessage = redirect
       ? { id, question, mode, role: "assistant", passage: redirect, text: redirect.text }
@@ -627,7 +652,7 @@ export default function AssistantPage() {
         return;
       }
       await sendStreaming(question, id, mode, locale);
-      if (retry) void probeRag().then(setHealth);
+      if (retry && !hybridAssistant) void probeRag().then(setHealth);
     } finally {
       inFlightRef.current = false;
       setPending(false);
@@ -744,8 +769,9 @@ export default function AssistantPage() {
             <Badge tone="gold" icon="spark">
               Ask the assistant
             </Badge>
-            <Badge tone={health?.status === "ok" ? "verified" : "demo"} icon={health?.status === "ok" ? "check" : "info"}>
-              {ragConnected
+            {hybridAssistant && <button className="text-sm underline" onClick={() => window.location.reload()}>Sign out</button>}
+            <Badge tone={hybridAssistant ? "neutral" : health?.status === "ok" ? "verified" : "demo"} icon={health?.status === "ok" ? "check" : "info"}>
+              {hybridAssistant ? "Hybrid assistant" : ragConnected
                 ? health
                   ? !health.embedAvailable
                     ? "RAG unavailable · embedding model offline"
@@ -771,7 +797,7 @@ export default function AssistantPage() {
             </Badge>
             <Badge tone="neutral" icon={ragConnected ? "check" : "wifiOff"}>
               RAG history agent:{" "}
-              {ragConnected ? (health ? (health.status === "ok" ? "live" : "degraded") : health === undefined ? "checking" : "offline") : "not connected"}
+              {hybridAssistant ? "automatic routing" : ragConnected ? (health ? (health.status === "ok" ? "live" : "degraded") : health === undefined ? "checking" : "offline") : "not connected"}
             </Badge>
             <Badge tone="neutral" icon="mic">
               HTA voice service: {voiceConnected ? "connected" : "not connected"}
@@ -781,8 +807,8 @@ export default function AssistantPage() {
           <div className="mt-5 max-w-3xl">
             <Notice tone="info" icon="info" title="How this page answers">
               English trip questions can use catalogue distances and nearby OpenStreetMap places. Try “Distance and POI from Mahabalipuram to Thanjavur” or “Plan one day in Mahabalipuram”.
-              Live answers use UNESCO passages. If the service is unavailable, HTA searches
-              the local catalogue. You can retry the original question when the service returns.
+              Passages only shows source text and recorded facts. Generated answer uses the AI service
+              when available. {hybridAssistant ? "If AI is unavailable, choose Passages only to read UNESCO records." : "If the service is unavailable, HTA searches the local catalogue."}
             </Notice>
           </div>
         </div>
@@ -947,7 +973,7 @@ export default function AssistantPage() {
                                   tone={message.grounding.grounded ? "verified" : "demo"}
                                   icon={message.grounding.grounded ? "check" : "alert"}
                                 >
-                                  {message.grounding.grounded
+                                  {message.grounding.status === "extractive" ? "AI-selected UNESCO excerpts · original language" : message.grounding.grounded
                                     ? "Grounding checks passed"
                                     : `Grounding: ${message.grounding.status}`}
                                 </Badge>
@@ -1042,8 +1068,8 @@ export default function AssistantPage() {
 
                           {message.latencyMs && message.latencyMs.total > 0 && (
                             <p className="mt-2 text-[0.625rem] text-ink-soft">
-                              retrieval {message.latencyMs.retrieval} ms &middot; generation{" "}
-                              {message.latencyMs.generation} ms &middot; total {message.latencyMs.total} ms
+                              {!hybridAssistant && <>retrieval {message.latencyMs.retrieval} ms &middot; generation{" "}
+                              {message.latencyMs.generation} ms &middot; </>}total {message.latencyMs.total} ms
                             </p>
                           )}
 
@@ -1068,7 +1094,7 @@ export default function AssistantPage() {
                             <div className="mt-3">
                               <Button type="button" variant="secondary" size="md" disabled={pending}
                                 onClick={() => void send(message.question!, message)}>
-                                Retry live answer
+                                {message.mode === "retrieval" ? "Retry passages" : "Retry live answer"}
                               </Button>
                             </div>
                           )}
