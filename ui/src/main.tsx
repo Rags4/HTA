@@ -37,11 +37,10 @@ function PilotGate({ children }: { children: ReactNode }) {
   </form>;
 }
 
-// Optional during the migration. Authentication remains with the pilot gate.
-if (!firebaseLogin && import.meta.env.VITE_FIREBASE_WEB_API_KEY) {
-  void import("./services/firebase").then(({ htaFirebase }) =>
-    htaFirebase(import.meta.env.VITE_FIREBASE_WEB_API_KEY)
-  ).catch(() => console.error("HTA Firebase initialization failed"));
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => console.warn("Offline screen unavailable"));
+  });
 }
 
 const container = document.getElementById("root");

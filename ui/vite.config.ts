@@ -44,6 +44,8 @@ export default defineConfig({
     alias: { "@": path.resolve(__dirname, "./src") },
   },
   server: {
+    proxy: loadEnv("development", process.cwd(), "VITE_").VITE_HTA_LOCAL_PREVIEW === "true"
+      ? { "/api/v1/assistant/": "http://localhost:4197" } : undefined,
     port: 5183,
     // Fail loudly instead of drifting to 5184: the backend CORS allow-list only
     // includes :5183, so a silent port change turns every API call into a CORS

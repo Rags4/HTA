@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { auth } from "./services/firebaseAuth";
 import { customerRecords, type Preferences } from "./services/customerRecords";
 import { loadState, storageAvailable, storageKey } from "./services/storage";
 import { detectLanguage, languages } from "./i18n/languages";
 import { AppStateProvider } from "./context/AppStateContext";
 
+const db = getFirestore(auth.app);
+if (import.meta.env.DEV && import.meta.env.VITE_HTA_LOCAL_PREVIEW === "true") {
+  connectFirestoreEmulator(db, "127.0.0.1", 8195);
+}
+
 type Account = {name: string; values: Preferences; status: string};
 
 export default function CustomerProfile({uid, children}: {uid:string; children:ReactNode}) {
-  const records = useMemo(() => customerRecords(getFirestore(auth.app), uid), [uid]);
+  const records = useMemo(() => customerRecords(db, uid), [uid]);
   const [account, setAccount] = useState<Account>();
   const [attempt, retry] = useState(0);
   const [error, setError] = useState(false);

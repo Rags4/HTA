@@ -255,3 +255,48 @@
   white-space: nowrap;
   border-width: 0;
 }
+
+.auth-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #fbf7f0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.auth-photo {
+  background: linear-gradient(180deg, #21110cbb, transparent 60%, #21110ca6), url('/unesco/252.jpg') center 45% / cover;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.25rem, 4vw, 4rem);
+  min-height: clamp(7rem, 20svh, 13rem);
+}
+.auth-panel {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 30rem);
+  padding: 2rem 1.5rem max(2rem, env(safe-area-inset-bottom));
+  min-width: 0;
+}
+.auth-panel fieldset { min-width: 0; }
+.auth-panel label { font-size: .94rem; font-weight: 500; }
+.auth-panel input {
+  display: block;
+  width: 100%;
+  background: white;
+  font-size: max(16px, 1rem);
+  border: 1px solid #bcac99;
+  border-radius: .625rem;
+  padding: .8rem;
+  margin-top: .25rem;
+}
+.auth-panel button { min-height: 44px; }
+.auth-panel :focus-visible { outline: 3px solid #1e4a3c; outline-offset: 3px; }
+@media (min-width: 1024px) {
+  .auth-page { grid-template-columns: 48% 1fr; grid-template-rows: auto; }
+  .auth-photo { background-position: center; }
+}
+@media (display-mode: standalone) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+}

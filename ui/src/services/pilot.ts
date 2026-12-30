@@ -1,5 +1,6 @@
 const origin = (import.meta.env.VITE_HTA_API_URL ?? "").replace(/\/+$/, "");
-export const firebaseLogin = import.meta.env.VITE_HTA_FIREBASE_AUTH === "true";
+export const firebaseLogin = import.meta.env.VITE_HTA_FIREBASE_AUTH === "true" ||
+  (import.meta.env.VITE_HTA_FIREBASE_AUTH === undefined && !!import.meta.env.VITE_FIREBASE_WEB_API_KEY);
 export const hybridAssistant = firebaseLogin || import.meta.env.VITE_HTA_HYBRID === "true";
 const directPilot = import.meta.env.VITE_HTA_PRIVATE_API === "true";
 export const privatePilot = hybridAssistant || directPilot;
